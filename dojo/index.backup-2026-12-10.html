@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Dojo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Math Dojo">
+<meta name="theme-color" content="#7b4f2a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, brisk sensei; big friendly numbers; praise is specific, never inflated
+   IDEA: a dojo training hall: belts on a rack, boards to break, scrolls from sensei
+   PICTURE: the belt rack showing every topic's belt; a wooden board that splits on each correct strike
+   COLOUR and TYPE: rice-paper ground, ink, dojo-wood band, hanko red accent, indigo support; Shojumaru titles, Nunito body and numerals
+   LAYOUT: one column; on a wide iPad the question sits left and the keypad right */
+:root{color-scheme:light dark;--bg:light-dark(#f3ede1,#15120f);--card:light-dark(#fffaf1,#221d18);--ink:light-dark(#1e1a15,#f1e9db);--mut:light-dark(#6b604f,#b3a790);--line:light-dark(#e0d3bb,#3b332a);--wood:light-dark(#9a6638,#7a4d29);--wood2:light-dark(#6f4524,#4f3119);--red:light-dark(#c4262e,#e5585d);--ind:light-dark(#283b6b,#a9bcf0);--good:light-dark(#2d8443,#6cc483);--goodbg:light-dark(#e3f3e6,#1d3324);--badbg:light-dark(#fbe7e4,#3a1f1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.disp{font-family:Shojumaru,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--ind);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(var(--wood),var(--wood2));color:#fbf3e4;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 14px;display:flex;align-items:center;gap:14px}
+.top h1{font-size:clamp(22px,4vw,28px);letter-spacing:.5px;white-space:nowrap}
+.seal{width:40px;height:40px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:Shojumaru;font-size:20px;transform:rotate(-6deg);flex:none}
+.top .sp{flex:1}
+.tbtn{white-space:nowrap;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fbf3e4;font-weight:800;font-size:15px;min-height:44px}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.6vw,28px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:14px;background:var(--red);color:#fff;font-weight:900;font-size:20px;box-shadow:0 4px 0 light-dark(#8e1a20,#a33)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#8e1a20,#a33)}
+.btn.alt{background:var(--ind);color:light-dark(#fff,#111);box-shadow:0 4px 0 light-dark(#18264a,#6f80b0)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:17px;min-height:48px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,36px);align-items:center}
+.hero h2{font-size:clamp(30px,4.4vw,46px)}
+.hero p{margin:10px 0 18px;max-width:46ch}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.rack svg{width:100%;height:auto;display:block}
+.since{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.sect{margin-top:30px}
+.sect>h3{font-size:24px;margin-bottom:12px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.grp h4{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--ind)}
+.sk{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;font-weight:700}
+.sk:first-of-type{border-top:0}
+.sk .nm{flex:1}
+.sk.lock{color:var(--mut);font-weight:600}
+.belt{position:relative;display:inline-block;width:54px;height:12px;border-radius:3px;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.belt::after{content:"";position:absolute;left:50%;top:-3px;width:12px;height:18px;margin-left:-6px;border-radius:3px;background:inherit;filter:brightness(.82);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.b0{background:#f4f1ea;border:1px solid #cfc6b4}.b1{background:#f1c22e}.b2{background:#ec7a22}.b3{background:#36964a}.b4{background:#2f6cc0}.b5{background:#7a4a29}.b6{background:#1b1b1b}.bx{background:transparent;border:1px dashed var(--line)}
+.bl{width:58px;font-size:13px;color:var(--mut);text-align:right}
+/* session */
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.bar .t{font-family:Shojumaru;font-size:20px}
+.bar .meter{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .meter i{display:block;height:100%;background:var(--good);border-radius:7px;transition:width .3s}
+.bar .meter.time i{background:var(--red)}
+.bar .cnt{font-weight:900;font-size:16px;white-space:nowrap}
+@media(max-width:600px){.bar{flex-wrap:wrap}.bar .meter{order:5;flex-basis:100%}.bar .t{flex:1}}
+.arena{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:820px){.arena{grid-template-columns:minmax(0,1fr)}}
+.qbox{text-align:center;padding:clamp(20px,3vw,36px) 16px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+.prompt{color:var(--mut);font-weight:800;font-size:17px}
+.q{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+.q.story{font-size:clamp(20px,2.6vw,25px);font-weight:700;text-align:left;line-height:1.45}
+.q .hl{color:var(--red);text-decoration:underline;text-underline-offset:6px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .12em;font-size:.82em}
+.fr>span{padding:0 .12em}.fr>span:first-child{border-bottom:.08em solid currentColor;padding-bottom:.06em}.fr>span:last-child{padding-top:.06em}
+.vert{display:inline-grid;justify-items:end;font-variant-numeric:tabular-nums}
+.vert>div:nth-child(2){border-bottom:4px solid currentColor;padding-left:.3em}
+.vert span{margin-right:.4em}
+.ans{min-height:72px;border:3px solid var(--line);border-radius:14px;font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;background:light-dark(#fff,#191512);font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s}
+.ans.ok{background:var(--goodbg);border-color:var(--good)}
+.ans.no{background:var(--badbg);border-color:var(--red)}
+.ans .ph{color:var(--mut);font-size:20px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{min-height:66px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:30px;font-weight:900;box-shadow:0 3px 0 var(--line)}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad .ex{background:light-dark(#efe6d4,#2c261f)}
+.pad .go{grid-column:1/-1;background:var(--red);border-color:var(--red);color:#fff;font-family:Shojumaru;font-size:26px;box-shadow:0 4px 0 light-dark(#8e1a20,#a33)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choices button{min-height:96px;border-radius:16px;background:var(--card);border:3px solid var(--line);font-size:clamp(24px,3.6vw,34px);font-weight:900;padding:10px;box-shadow:0 4px 0 var(--line);font-variant-numeric:tabular-nums}
+.choices button.ok{background:var(--goodbg);border-color:var(--good)}
+.choices button.no{background:var(--badbg);border-color:var(--red)}
+.flash{position:absolute;top:10px;right:14px;font-family:Shojumaru;color:var(--good);font-size:26px;opacity:0;transform:scale(.6);transition:.2s}
+.flash.on{opacity:1;transform:scale(1)}
+.inline{font-weight:800;color:var(--red);font-size:20px;min-height:30px}
+.skipb{align-self:center;font-weight:800;color:var(--ind);text-decoration:underline;font-size:15px;min-height:44px;padding:0 10px}
+.boardfx{height:96px;display:flex;justify-content:center}
+.boardfx svg{height:96px;width:auto;overflow:visible}
+.boardfx .l,.boardfx .r{transition:transform .35s cubic-bezier(.2,.8,.3,1),opacity .35s;transform-box:fill-box}
+.boardfx.hit .l{transform:translate(-26px,18px) rotate(-18deg);opacity:.2}
+.boardfx.hit .r{transform:translate(26px,18px) rotate(18deg);opacity:.2}
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.overlay .card{max-width:560px;width:100%;text-align:center}
+.overlay h3{font-size:26px;margin-bottom:10px;color:var(--red)}
+.big{font-size:40px;font-weight:900;margin:6px 0}
+.tip{background:light-dark(#f3ecdd,#2a241d);border-radius:12px;padding:12px 14px;text-align:left;margin:12px 0 18px;font-weight:700}
+.intro{max-width:640px;margin:4vh auto 0;text-align:center}
+.intro h2{font-size:clamp(30px,5vw,44px);margin-bottom:10px}
+.intro p{margin:0 auto 22px;max-width:48ch}
+.steps{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.steps span{padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:15px}
+.steps span.now{border-color:var(--red);color:var(--red)}
+.steps span.past{opacity:.45}
+/* results & scroll */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.stat span{font-size:14px;color:var(--mut);font-weight:700}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.list li:first-child{border-top:0}
+.err .qq{font-weight:900;font-size:20px}
+.err .yy{color:var(--red);font-weight:800}
+.err .cc{color:var(--good);font-weight:900}
+.scroll{background:light-dark(#fbf5e8,#211c16);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,34px);position:relative;box-shadow:0 0 0 10px var(--wood),0 0 0 12px var(--wood2)}
+.scroll h2{font-size:clamp(28px,4.4vw,40px);color:var(--red)}
+.scroll h3{font-size:21px;margin:22px 0 8px}
+.scroll p{margin:6px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+/* parent */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrollx{overflow-x:auto}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:800}
+.note{background:light-dark(#e8eefc,#1d2540);border-radius:12px;padding:12px 16px;font-weight:700;margin:12px 0}
+.foot{margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.link{font-weight:800;color:var(--ind);text-decoration:underline;min-height:44px;padding:0 4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<header class="top"><div class="seal">算</div><h1>Math Dojo</h1><div class="sp"></div><button class="tbtn" id="snd" aria-label="Sound">Sound on</button></header>
+<main id="app"><div class="intro"><h2>Opening the dojo…</h2><p class="mut">Loading Charlie's belts.</p></div></main>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+/* ============ helpers ============ */
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const coin=()=>Math.random()<.5;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>Number(n).toLocaleString('en-CA',{maximumFractionDigits:6});
+const dn=x=>String(Number(Number(x).toFixed(6)));
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const plain=h=>h.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'$1/$2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(res=>setTimeout(res,ms));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const nice=s=>pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+const nice2=s=>pd(s).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const secs=ms=>(ms/1000).toFixed(1)+' s';
+const mins=ms=>{const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const Q=(h,a,x={})=>Object.assign({h,a,k:'num'},x);
+const vert=(a,b,op)=>`<div class="vert"><div>${fmt(a)}</div><div><span>${op}</span>${fmt(b)}</div></div>`;
+const PN=['ones','tens','hundreds','thousands','ten-thousands','hundred-thousands'];
+
+function mulTip(x,y){const p=x*y,has=v=>x===v||y===v;const k=[9,8,7,6,12,11,5,4].find(has)||0;const o=k?(x===k?y:x):0;let t='';
+ if(k===9)t=`9 × ${o} is 10 × ${o} take away one ${o}: ${10*o} − ${o} = ${p}.`;
+ else if(k===8)t=`Double ${o} three times: ${2*o}, ${4*o}, ${8*o}.`;
+ else if(k===7)t=`5 × ${o} = ${5*o}, plus 2 × ${o} = ${2*o}, makes ${p}.`;
+ else if(k===6)t=`5 × ${o} = ${5*o}, plus one more ${o}, makes ${p}.`;
+ else if(k===12)t=`10 × ${o} = ${10*o}, plus 2 × ${o} = ${2*o}, makes ${p}.`;
+ else if(k===11)t=`10 × ${o} = ${10*o}, plus one more ${o}, makes ${p}.`;
+ else if(k===5)t=`5 × ${o} is half of 10 × ${o} (${10*o}), so ${p}.`;
+ else if(k===4)t=`Double ${o} twice: ${2*o}, ${4*o}.`;
+ return `${x} × ${y} = ${p}. ${t}`}
+function mulQ(fs,lo){const f=pick(fs),o=r(lo,12);const [x,y]=coin()?[f,o]:[o,f];return Q(`${x} × ${y}`,x*y,{tip:mulTip(x,y)})}
+function divQ(fs,lo){const f=pick(fs),o=r(lo,12),p=f*o;return Q(`${p} ÷ ${f}`,o,{tip:`${f} × ${o} = ${p}, so ${p} ÷ ${f} = ${o}.`})}
+
+/* ============ curriculum ============
+   To extend: add an entry here (id, group g, name n, grade gr, prerequisites pre, target time t in ms,
+   lesson l, generator gen) and add its id to ORDER. Saved progress is keyed by id, so nothing resets. */
+const GROUPS={facts:'Fact Fists',mind:'Mind Moves',place:'Number Mountain',power:'Power Strikes',frac:'Fraction Forms',dec:'Decimal Dragons',scroll:'Sensei Scrolls'};
+const SK=[
+{id:'add20',g:'facts',n:'Adding to 20',gr:5,pre:[],t:3000,l:`Make a ten: 8 + 5 → 8 + 2 = 10, then 3 more = 13.`,gen(){const a=r(3,12),b=r(3,Math.max(3,20-a));const need=10-a;return Q(`${a} + ${b}`,a+b,{tip:a<10&&b>need&&need>0?`${a} + ${need} = 10, then ${b-need} more makes ${a+b}.`:`${a} + ${b} = ${a+b}.`})}},
+{id:'sub20',g:'facts',n:'Subtracting within 20',gr:5,pre:['add20'],t:3000,l:`Think addition: 15 − 7 → 7 + ? = 15. 7 + 8 = 15, so the answer is 8.`,gen(){const c=r(11,20),b=r(3,9);return Q(`${c} − ${b}`,c-b,{tip:`${b} + ${c-b} = ${c}, so ${c} − ${b} = ${c-b}.`})}},
+{id:'mulA',g:'facts',n:'Times 2, 3, 4, 5, 10',gr:5,pre:[],t:3000,l:`×2 doubles, ×4 doubles twice, ×5 is half of ×10, ×10 adds a zero.`,gen(){return mulQ([2,3,4,5,10],2)}},
+{id:'mulB',g:'facts',n:'Times 6, 7, 8, 9',gr:5,pre:['mulA'],t:3500,l:`6× is 5× plus one more group. 9× is 10× minus one group. 8× is double three times.`,gen(){return mulQ([6,7,8,9],3)}},
+{id:'mulC',g:'facts',n:'Times tables to 12',gr:5,pre:['mulB'],t:3500,l:`11× is 10× plus one group. 12× is 10× plus 2×.`,gen(){return coin()?mulQ([11,12],2):mulQ([6,7,8,9,12],6)}},
+{id:'divA',g:'facts',n:'Dividing by 2, 3, 4, 5, 10',gr:5,pre:['mulA'],t:3500,l:`Division undoes multiplication: 35 ÷ 5 → 5 × ? = 35 → 7.`,gen(){return divQ([2,3,4,5,10],2)}},
+{id:'divB',g:'facts',n:'Dividing by 6, 7, 8, 9',gr:5,pre:['mulB','divA'],t:4000,l:`Think of the times fact: 56 ÷ 8 → 8 × ? = 56 → 7.`,gen(){return divQ([6,7,8,9],3)}},
+{id:'divC',g:'facts',n:'Division facts to 12',gr:5,pre:['mulC','divB'],t:4000,l:`Same idea with bigger facts: 132 ÷ 12 → 12 × 11 = 132 → 11.`,gen(){return coin()?divQ([11,12],2):divQ([6,7,8,9],6)}},
+{id:'addTens',g:'mind',n:'Adding 2-digit numbers in your head',gr:5,pre:['add20'],t:8000,l:`Add the tens, then the ones: 47 + 38 → 47 + 30 = 77, then + 8 = 85.`,gen(){const a=r(15,79);let b;do{b=r(13,89)}while(b%10===0);const t=b-b%10;return Q(`${a} + ${b}`,a+b,{tip:`${a} + ${t} = ${a+t}, then + ${b%10} = ${a+b}.`})}},
+{id:'subTens',g:'mind',n:'Subtracting 2-digit numbers in your head',gr:5,pre:['sub20','addTens'],t:9000,l:`Take away the tens, then the ones: 82 − 37 → 82 − 30 = 52, then − 7 = 45.`,gen(){const a=r(42,99);let b;do{b=r(13,a-8)}while(b%10===0);const t=b-b%10;return Q(`${a} − ${b}`,a-b,{tip:`${a} − ${t} = ${a-t}, then − ${b%10} = ${a-b}.`})}},
+{id:'make100',g:'mind',n:'Making 100 and 1,000',gr:5,pre:['addTens'],t:6000,l:`Count up to the next ten, then to 100: 63 → 70 is 7, 70 → 100 is 30, so 37.`,gen(){if(coin()){const n=r(11,89);return Q(`${n} + □ = 100`,100-n,{tip:`Jump to the next ten, then to 100: ${n} + ${100-n} = 100.`})}const n=r(12,98)*10;return Q(`${fmt(n)} + □ = 1,000`,1000-n,{tip:`Jump to the next hundred, then to 1,000: ${fmt(n)} + ${1000-n} = 1,000.`})}},
+{id:'doubleHalve',g:'mind',n:'Doubles and halves',gr:5,pre:['addTens'],t:7000,l:`Double or halve each part: double 36 → double 30 = 60 and double 6 = 12 → 72.`,gen(){if(coin()){const n=r(16,249);return Q(`Double ${n}`,2*n,{tip:`${n} + ${n} = ${2*n}.`})}const n=2*r(13,250);return Q(`Half of ${n}`,n/2,{tip:`${n/2} + ${n/2} = ${n}.`})}},
+{id:'mulTens',g:'mind',n:'Multiplying with zeros',gr:5,pre:['mulA'],t:6000,l:`Multiply the non-zero digits, then add the zeros: 40 × 30 → 4 × 3 = 12 → 1,200.`,gen(){const t=r(0,2);if(t===0){const n=r(2,99),p=pick([10,100,1000]);return Q(`${n} × ${fmt(p)}`,n*p,{tip:`Each × 10 adds a zero: ${n} × ${fmt(p)} = ${fmt(n*p)}.`})}const a=r(2,9),b=r(2,9);if(t===1)return Q(`${a*10} × ${b}`,a*b*10,{tip:`${a} × ${b} = ${a*b}, then add the zero: ${a*b*10}.`});return Q(`${a*10} × ${b*10}`,a*b*100,{tip:`${a} × ${b} = ${a*b}, then add two zeros: ${fmt(a*b*100)}.`})}},
+{id:'pvDigit',g:'place',n:'Place value to 1,000,000',gr:5,pre:[],t:7000,p:'What is the red digit worth?',l:`Each place is worth 10 times the one to its right: ones, tens, hundreds, thousands, ten-thousands, hundred-thousands.`,gen(){const n=r(100000,999999),s=String(n),L=s.length;let k,d;do{k=r(0,5);d=+s[L-1-k]}while(d===0);let h='';for(let i=0;i<L;i++){const idx=L-1-i;h+=idx===k?`<span class="hl">${s[i]}</span>`:s[i];if(idx%3===0&&idx>0)h+=','}const js=shuffle([0,1,2,3,4,5].filter(j=>j!==k)).slice(0,3).concat(k);const ch=shuffle(js).map(j=>({h:fmt(d*10**j),v:String(d*10**j)}));return Q(h,String(d*10**k),{k:'choice',ch,t:`Value of the ${d} in the ${PN[k]} place of ${fmt(n)}`,tip:`The ${d} is in the ${PN[k]} place, so it is worth ${fmt(d*10**k)}.`})}},
+{id:'round',g:'place',n:'Rounding',gr:5,pre:['pvDigit'],t:8000,l:`Look at the digit just to the right of the place you are rounding to. 5 or more rounds up.`,gen(){const n=r(1000,99999),p=pick([10,100,1000]);const a=Math.round(n/p)*p,dg=Math.floor(n/(p/10))%10;const nm={10:'ten',100:'hundred',1000:'thousand'}[p];return Q(`Round ${fmt(n)} to the nearest ${nm}`,a,{tip:`Look at the ${PN[Math.log10(p)-1]} digit: ${dg}. ${dg>=5?'5 or more, so round up':'Less than 5, so round down'} → ${fmt(a)}.`})}},
+{id:'compareBig',g:'place',n:'Comparing big numbers',gr:5,pre:['pvDigit'],t:6000,p:'Tap the bigger number',l:`Start on the left and find the first place where the digits are different.`,gen(){const a=r(100000,999999),s=String(a).split(''),pos=r(1,5);let nd;do{nd=r(0,9)}while(nd===+s[pos]);const da=+s[pos];s[pos]=nd;const b=+s.join('');const big=a>b?a:b;return Q(`Which is bigger?`,String(big),{k:'choice',ch:shuffle([a,b]).map(v=>({h:fmt(v),v:String(v)})),t:`Which is bigger: ${fmt(a)} or ${fmt(b)}?`,tip:`They match until the ${PN[5-pos]} place: ${da} vs ${nd}. So ${fmt(big)} is bigger.`})}},
+{id:'addMulti',g:'power',n:'Adding big numbers',gr:5,pre:['addTens'],t:25000,l:`Line up the places. Add each column from the right; carry when a column reaches 10.`,gen(){const a=r(1200,8999),b=r(150,4999);return Q(vert(a,b,'+'),a+b,{t:`${fmt(a)} + ${fmt(b)}`,tip:`${fmt(a)} + ${fmt(b)} = ${fmt(a+b)}. Line up the places and carry when a column makes 10 or more.`})}},
+{id:'subMulti',g:'power',n:'Subtracting big numbers',gr:5,pre:['subTens','addMulti'],t:30000,l:`Line up the places. If the top digit is smaller, borrow 10 from the next place.`,gen(){let a,b,ok=false;do{a=r(2000,9999);b=r(300,a-500);const sa=String(a),sb=String(b).padStart(sa.length,'0');ok=[...sa].some((c,i)=>+c<+sb[i])}while(!ok);return Q(vert(a,b,'−'),a-b,{t:`${fmt(a)} − ${fmt(b)}`,tip:`${fmt(a)} − ${fmt(b)} = ${fmt(a-b)}. Check: ${fmt(a-b)} + ${fmt(b)} = ${fmt(a)}.`})}},
+{id:'mul2x1',g:'power',n:'Multiplying by 1 digit',gr:5,pre:['mulB','mulTens'],t:25000,l:`Split the big number: 243 × 4 = 200×4 + 40×4 + 3×4 = 800 + 160 + 12 = 972.`,gen(){const a=r(13,489),b=r(3,9);const parts=[Math.floor(a/100)*100,(Math.floor(a/10)%10)*10,a%10].filter(x=>x);return Q(`${a} × ${b}`,a*b,{tip:`${parts.map(p=>`${p} × ${b} = ${fmt(p*b)}`).join(', ')}. Add them: ${fmt(a*b)}.`})}},
+{id:'mul2x2',g:'power',n:'Multiplying 2-digit numbers',gr:5,pre:['mul2x1'],t:45000,l:`Split the second number: 34 × 26 = 34×20 + 34×6 = 680 + 204 = 884.`,gen(){const a=r(13,79);let b;do{b=r(12,49)}while(b%10===0);const t=b-b%10;return Q(`${a} × ${b}`,a*b,{tip:`${a} × ${t} = ${fmt(a*t)}, ${a} × ${b%10} = ${a*(b%10)}. Add them: ${fmt(a*b)}.`})}},
+{id:'divExact',g:'power',n:'Dividing big numbers',gr:5,pre:['divB'],t:25000,l:`Chunk it: 156 ÷ 4 → 4 × 30 = 120, 36 left, 4 × 9 = 36 → 39.`,gen(){const d=r(3,9),q=r(12,199),p=d*q,t=q-q%10;return Q(`${fmt(p)} ÷ ${d}`,q,{tip:t&&q%10?`${d} × ${t} = ${d*t}, ${p-d*t} left, ${d} × ${q%10} = ${d*(q%10)}. So ${q}.`:`${d} × ${q} = ${fmt(p)}, so ${fmt(p)} ÷ ${d} = ${q}.`})}},
+{id:'divRem',g:'power',n:'Division with remainders',gr:5,pre:['divExact'],t:25000,l:`Find how many whole groups fit, then what is left: 47 ÷ 5 = 9 R 2 (5 × 9 = 45, 2 left over).`,gen(){const d=r(3,9),q=r(11,99),re=r(1,d-1),n=d*q+re;return Q(`${n} ÷ ${d}`,[q,re],{k:'rem',tip:`${d} × ${q} = ${d*q}, and ${n} − ${d*q} = ${re} left over → ${q} R ${re}.`})}},
+{id:'fracEquiv',g:'frac',n:'Equivalent fractions',gr:5,pre:['mulA'],t:8000,l:`Multiply or divide the top and bottom by the same number: ${F(2,3)} = ${F(8,12)} (× 4).`,gen(){let b=r(2,6),a;do{a=r(1,b-1)}while(gcd(a,b)!==1);const m=r(2,6);if(coin())return Q(`${F(a,b)} = ${F('□',b*m)}`,a*m,{tip:`${b} × ${m} = ${b*m}, so multiply the top by ${m} too: ${a} × ${m} = ${a*m}.`});return Q(`${F(a*m,b*m)} = ${F('□',b)}`,a,{tip:`${b*m} ÷ ${m} = ${b}, so divide the top by ${m} too: ${a*m} ÷ ${m} = ${a}.`})}},
+{id:'fracSimplify',g:'frac',n:'Simplifying fractions',gr:5,pre:['fracEquiv','divB'],t:12000,l:`Divide the top and bottom by their biggest common factor: ${F(12,18)} ÷ 6 → ${F(2,3)}.`,gen(){const b=r(3,10);let a;do{a=r(1,b-1)}while(gcd(a,b)!==1);const k=r(2,6);return Q(`Simplify ${F(a*k,b*k)}`,[a,b],{k:'frac',low:true,p:'Simplest form, like 2/3',tip:`Divide the top and bottom by ${k}: ${F(a*k,b*k)} = ${F(a,b)}.`})}},
+{id:'fracCompare',g:'frac',n:'Comparing fractions',gr:5,pre:['fracEquiv'],t:10000,p:'Tap the bigger fraction',l:`Give them the same bottom number, then compare the tops.`,gen(){let d1,n1,d2,n2;do{d1=r(2,12);n1=r(1,d1-1);d2=r(2,12);n2=r(1,d2-1)}while(n1*d2===n2*d1||d1===d2);const L=lcm(d1,d2),A=n1*L/d1,B=n2*L/d2;const big=A>B?`${n1}/${d1}`:`${n2}/${d2}`;return Q('Which is bigger?',big,{k:'choice',ch:shuffle([[n1,d1],[n2,d2]]).map(([n,d])=>({h:F(n,d),v:`${n}/${d}`})),t:`Which is bigger: ${n1}/${d1} or ${n2}/${d2}?`,tip:`Use ${L} as the bottom: ${F(n1,d1)} = ${F(A,L)} and ${F(n2,d2)} = ${F(B,L)}. ${A>B?F(n1,d1):F(n2,d2)} is bigger.`})}},
+{id:'fracAddLike',g:'frac',n:'Adding fractions (same bottom)',gr:5,pre:['fracEquiv'],t:10000,l:`When the bottoms match, add or subtract the tops and keep the bottom: ${F(3,8)} + ${F(2,8)} = ${F(5,8)}.`,gen(){const d=r(3,12),op=coin()?'+':'−';let a,b;if(op==='+'){a=r(1,d-1);b=r(1,d-1)}else{a=r(2,d-1);b=r(1,a-1)}const res=op==='+'?a+b:a-b;return Q(`${F(a,d)} ${op} ${F(b,d)}`,[res,d],{k:'frac',tip:`Same bottom, so ${op==='+'?'add':'subtract'} the tops: ${a} ${op} ${b} = ${res}. Answer ${F(res,d)}${gcd(res,d)>1?` = ${res%d===0?res/d:F(res/gcd(res,d),d/gcd(res,d))}`:''}.`})}},
+{id:'fracOfNum',g:'frac',n:'Fraction of a number',gr:5,pre:['divA','fracEquiv'],t:10000,l:`Divide by the bottom, then multiply by the top: ${F(3,4)} of 20 → 20 ÷ 4 = 5, × 3 = 15.`,gen(){const d=pick([2,3,4,5,6,8,10]),n=r(1,d-1),N=d*r(2,12);return Q(`${F(n,d)} of ${N}`,N/d*n,{tip:`${N} ÷ ${d} = ${N/d}, then × ${n} = ${N/d*n}.`})}},
+{id:'decCompare',g:'dec',n:'Comparing decimals',gr:5,pre:['pvDigit'],t:8000,p:'Tap the bigger number',l:`Line up the decimal points and fill gaps with zeros: 0.45 = 0.450, which is bigger than 0.405.`,gen(){let A,B;const w=coin()?0:r(1,9);do{A=r(1,99)/100;B=Math.round((A+r(-60,60)/1000)*1000)/1000}while(B<=0||B>=1||Math.abs(A-B)<1e-9);A+=w;B+=w;const big=A>B?A:B;return Q('Which is bigger?',dn(big),{k:'choice',ch:shuffle([A,B]).map(v=>({h:dn(v),v:dn(v)})),t:`Which is bigger: ${dn(A)} or ${dn(B)}?`,tip:`Write both with 3 decimal places: ${A.toFixed(3)} and ${B.toFixed(3)}. ${dn(big)} is bigger.`})}},
+{id:'decMul10',g:'dec',n:'Decimals × and ÷ 10, 100, 1,000',gr:5,pre:['mulTens','decCompare'],t:9000,l:`× 10 moves every digit one place bigger; ÷ 10 moves every digit one place smaller.`,gen(){const p=pick([10,100,1000]),z=Math.log10(p);if(coin()){const k=r(1,9999),x=k/100,a=Number((k*p/100).toFixed(6));return Q(`${dn(x)} × ${fmt(p)}`,a,{tip:`× ${fmt(p)} moves the digits ${z} place${z>1?'s':''} bigger: ${dn(x)} → ${fmt(a)}.`})}const x=r(2,999),a=Number((x/p).toFixed(6));return Q(`${x} ÷ ${fmt(p)}`,a,{tip:`÷ ${fmt(p)} moves the digits ${z} place${z>1?'s':''} smaller: ${x} → ${dn(a)}.`})}},
+{id:'decAdd',g:'dec',n:'Adding and subtracting decimals',gr:5,pre:['decCompare','addMulti'],t:15000,l:`Line up the decimal points, then add or subtract like whole numbers.`,gen(){const op=coin()?'+':'−';let A=r(12,899),B=r(5,499);if(coin())B=Math.max(10,Math.round(B/10)*10);if(op==='−'&&B>A)[A,B]=[B,A];if(op==='−'&&A===B)A+=7;const res=op==='+'?A+B:A-B,s=v=>dn(v/100),a=Number((res/100).toFixed(2));return Q(`${s(A)} ${op} ${s(B)}`,a,{tip:`Line up the points: ${(A/100).toFixed(2)} ${op} ${(B/100).toFixed(2)} = ${(res/100).toFixed(2)}.`})}},
+{id:'decFrac',g:'dec',n:'Fractions as decimals',gr:5,pre:['fracEquiv','decCompare'],t:9000,p:'Write it as a decimal',l:`Tenths → one decimal place, hundredths → two: ${F(3,10)} = 0.3, ${F(7,100)} = 0.07, ${F(1,4)} = ${F(25,100)} = 0.25.`,gen(){const t=r(0,3);let n,d;if(t===0){n=r(1,9);d=10}else if(t===1){do{n=r(1,99)}while(n%10===0);d=100}else if(t===2)[n,d]=pick([[1,2],[1,4],[3,4]]);else{n=r(1,4);d=5}const a=Number((n/d).toFixed(4));const tip=d===10?`${n} tenths = ${dn(a)}.`:d===100?`${n} hundredths = ${dn(a)}.`:`${F(n,d)} = ${F(n*100/d,100)} = ${dn(a)}.`;return Q(F(n,d),a,{tip})}},
+{id:'story',g:'scroll',n:'Word problems',gr:5,pre:['mul2x1','divExact'],t:45000,l:`Read it twice. Find what is being asked, pick the operation, then check that your answer makes sense.`,gen(){const t=r(0,5);let q;
+ if(t===0){const R=r(4,12),M=r(6,15);q=Q(`The dojo floor has ${R} rows of mats with ${M} mats in each row. How many mats are there?`,R*M,{tip:`${R} × ${M} = ${R*M} mats.`})}
+ else if(t===1){let N,K;do{N=r(30,99);K=r(3,8)}while(N%K===0);q=Q(`${N} stickers are shared equally among ${K} students. How many does each student get, and how many are left over?`,[Math.floor(N/K),N%K],{k:'rem',tip:`${N} ÷ ${K}: ${K} × ${Math.floor(N/K)} = ${K*Math.floor(N/K)}, with ${N%K} left over → ${Math.floor(N/K)} R ${N%K}.`})}
+ else if(t===2){const C=r(4,25),K=r(3,9);q=Q(`A training class costs $${C}. How much do ${K} classes cost, in dollars?`,C*K,{tip:`${K} × $${C} = $${C*K}.`})}
+ else if(t===3){const L=r(20,45),c=r(12,95);const a=Number(((L*10-c)/100).toFixed(2));q=Q(`A belt is ${(L/10).toFixed(1)} m long. Sensei cuts off ${dn(c/100)} m. How many metres long is the belt now?`,a,{tip:`${(L/10).toFixed(2)} − ${(c/100).toFixed(2)} = ${a.toFixed(2)} m.`})}
+ else if(t===4){const P=r(3,8),S=r(6,12),B=r(5,P*S-3);q=Q(`Sensei buys ${P} packs of ${S} boards. The class breaks ${B} of them. How many boards are left?`,P*S-B,{tip:`${P} × ${S} = ${P*S} boards, then ${P*S} − ${B} = ${P*S-B}.`})}
+ else{const d=pick([3,4,5]),n=r(1,d-1),T=d*r(3,10);q=Q(`There are ${T} students in the dojo. ${F(n,d)} of them have a yellow belt. How many have a yellow belt?`,T/d*n,{tip:`${T} ÷ ${d} = ${T/d}, then × ${n} = ${T/d*n}.`})}
+ q.story=true;return q}},
+{id:'missingNum',g:'scroll',n:'Missing numbers',gr:5,pre:['divA','add20'],t:8000,l:`The box hides a number. Use the opposite operation: □ + 7 = 15 → 15 − 7 = 8.`,gen(){const t=r(0,3);if(t===0){const a=r(3,12),b=r(3,12);return Q(`□ × ${a} = ${a*b}`,b,{tip:`${a*b} ÷ ${a} = ${b}.`})}if(t===1){const a=r(12,60),b=r(8,39);return Q(`${a} + □ = ${a+b}`,b,{tip:`${a+b} − ${a} = ${b}.`})}if(t===2){const b=r(8,40),a=r(10,50);return Q(`□ − ${a} = ${b}`,a+b,{tip:`${b} + ${a} = ${a+b}.`})}const a=r(3,12),b=r(3,12);return Q(`${a*b} ÷ □ = ${b}`,a,{tip:`${b} × ${a} = ${a*b}, so the box is ${a}.`})}},
+/* grade 6 stretch */
+{id:'orderOps',g:'scroll',n:'Order of operations',gr:6,pre:['mul2x1','divB'],t:15000,l:`Brackets first, then × and ÷, then + and −.`,gen(){const t=r(0,3);if(t===0){const a=r(2,20),b=r(2,9),c=r(2,9);return Q(`${a} + ${b} × ${c}`,a+b*c,{tip:`Multiply first: ${b} × ${c} = ${b*c}, then ${a} + ${b*c} = ${a+b*c}.`})}if(t===1){const a=r(2,9),b=r(2,9),c=r(2,9);return Q(`(${a} + ${b}) × ${c}`,(a+b)*c,{tip:`Brackets first: ${a} + ${b} = ${a+b}, then × ${c} = ${(a+b)*c}.`})}if(t===2){let a,b,c,d;do{a=r(3,9);b=r(3,9);c=r(2,6);d=r(2,6)}while(a*b<=c*d);return Q(`${a} × ${b} − ${c} × ${d}`,a*b-c*d,{tip:`Both multiplications first: ${a*b} − ${c*d} = ${a*b-c*d}.`})}const c=r(2,9),q=r(2,9),a=r(q+2,40);return Q(`${a} − ${c*q} ÷ ${c}`,a-q,{tip:`Divide first: ${c*q} ÷ ${c} = ${q}, then ${a} − ${q} = ${a-q}.`})}},
+{id:'factorPair',g:'scroll',n:'Factor partners',gr:6,pre:['divB'],t:8000,l:`Find the missing partner: 48 = 6 × ? → 48 ÷ 6 = 8.`,gen(){const a=r(3,12),b=r(3,15);return Q(`${a*b} = ${a} × □`,b,{tip:`${a*b} ÷ ${a} = ${b}.`})}},
+{id:'primes',g:'scroll',n:'Prime numbers',gr:6,pre:['divB'],t:8000,p:'Prime or not prime?',l:`A prime number has exactly two factors: 1 and itself. 1 is not prime.`,gen(){let n;if(coin())n=pick([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59]);else do{n=r(4,60)}while(isPrime(n));const p=isPrime(n);let f=2;while(!p&&n%f)f++;return Q(`${n}`,p?'p':'n',{k:'choice',ch:[{h:'Prime',v:'p'},{h:'Not prime',v:'n'}],t:`Is ${n} prime?`,tip:p?`${n} has only two factors: 1 and ${n}. Prime.`:`${n} = ${f} × ${n/f}, so it is not prime.`})}},
+{id:'decMul',g:'dec',n:'Decimal × whole number',gr:6,pre:['decAdd','mul2x1'],t:15000,l:`Multiply as whole numbers, then put the decimal places back: 2.3 × 4 → 23 × 4 = 92 → 9.2.`,gen(){const dp=pick([1,2]),k=dp===1?r(11,99):r(101,999),b=r(2,9),x=k/10**dp,a=Number((k*b/10**dp).toFixed(4));return Q(`${dn(x)} × ${b}`,a,{tip:`${k} × ${b} = ${k*b}, then ${dp} decimal place${dp>1?'s':''}: ${dn(a)}.`})}},
+{id:'fracAddUnlike',g:'frac',n:'Adding fractions (different bottoms)',gr:6,pre:['fracAddLike','fracSimplify'],t:20000,l:`Find a common bottom first: ${F(1,2)} + ${F(1,3)} = ${F(3,6)} + ${F(2,6)} = ${F(5,6)}.`,gen(){const d1=pick([2,3,4]);let d2;do{d2=pick([3,4,5,6,8,10,12])}while(d2===d1);const n1=r(1,d1-1),n2=r(1,d2-1),L=lcm(d1,d2),A=n1*L/d1,B=n2*L/d2;return Q(`${F(n1,d1)} + ${F(n2,d2)}`,[A+B,L],{k:'frac',tip:`Use ${L} as the bottom: ${F(A,L)} + ${F(B,L)} = ${F(A+B,L)}${gcd(A+B,L)>1?` = ${F((A+B)/gcd(A+B,L),L/gcd(A+B,L))}`:''}.`})}},
+{id:'pct',g:'dec',n:'Percent of a number',gr:6,pre:['fracOfNum','decFrac'],t:12000,l:`Percent means out of 100. 10% → ÷ 10, 25% → ÷ 4, 50% → ÷ 2.`,gen(){const p=pick([10,20,25,50,75,5]);const N=p===25||p===75?4*r(3,25):p===10?10*r(2,30):p===20?5*r(2,40):p===5?20*r(1,20):2*r(5,60);const a=N*p/100;const tips={10:`10% = ÷ 10: ${N} ÷ 10 = ${a}.`,20:`10% of ${N} is ${N/10}; double it: ${a}.`,25:`25% = ÷ 4: ${N} ÷ 4 = ${a}.`,50:`50% = half: ${a}.`,75:`25% is ${N/4}; 75% is three of those: ${a}.`,5:`10% of ${N} is ${N/10}; half of that is ${a}.`};return Q(`${p}% of ${N}`,a,{tip:tips[p]})}},
+];
+const SKM=Object.fromEntries(SK.map(s=>[s.id,s]));
+const ORDER=['add20','sub20','mulA','addTens','pvDigit','divA','subTens','make100','mulB','round','compareBig','mulTens','doubleHalve','divB','missingNum','addMulti','mulC','fracEquiv','decCompare','subMulti','divC','mul2x1','fracCompare','fracOfNum','divExact','decMul10','fracAddLike','decFrac','decAdd','mul2x2','divRem','fracSimplify','story','factorPair','primes','orderOps','decMul','fracAddUnlike','pct'];
+const FACTS=['add20','sub20','mulA','mulB','mulC','divA','divB','divC'];
+const BN=['White','Yellow','Orange','Green','Blue','Brown','Black'];
+const BHEX=['#f4f1ea','#f1c22e','#ec7a22','#36964a','#2f6cc0','#7a4a29','#1b1b1b'];
+
+/* ============ state & storage ============ */
+const LS='mathDojo.v1';
+let state=null,ref=null,mode='loading';
+const blank=()=>({v:1,name:'Charlie',started:null,skills:{},sessions:[],errors:[],boards:[],summaries:[],pskip:[],placementDone:false,lastSumKey:null,lastSumTo:null,beltSnap:{}});
+function fix(s){const b=blank();for(const k in b)if(s[k]===undefined)s[k]=b[k];return s}
+function sk(id){return state.skills[id]||(state.skills[id]={m:null,att:0,cor:0,ms:0,days:[],last:null,placed:false,lastErr:0,taught:false})}
+/* Progress lives on this iPad: localStorage, mirrored to IndexedDB as a backup copy. */
+const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const q=indexedDB.open('mathDojo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}))},
+ async put(k,v){try{const d=await this.open();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}},
+ async get(k){try{const d=await this.open();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}}};
+function save(){const j=JSON.stringify(state);try{localStorage.setItem(LS,j)}catch(e){}IDB.put('state',j)}
+
+/* ============ mastery model ============ */
+function belt(id){const k=state.skills[id];if(!k||k.m==null)return -1;const m=k.m;let b=m<.35?0:m<.5?1:m<.62?2:m<.74?3:m<.84?4:m<.92?5:6;if(b===6&&!(k.att>=12&&k.days.length>=3))b=5;return b}
+const available=id=>sk(id).m!=null||SKM[id].pre.every(p=>(sk(p).m||0)>=.75);
+function isDue(id){const k=sk(id);if(!k.last)return true;const b=belt(id);return daysBetween(k.last,today())>=(b>=6?7:b===5?3:1)}
+function struggling(){return ORDER.filter(id=>{const k=sk(id);return k.m!=null&&k.m<.84&&((k.m<.62&&k.att>=5)||k.lastErr>=2)}).sort((a,b)=>sk(a).m-sk(b).m)}
+function pickFocus(){const av=ORDER.filter(available);const st=struggling().filter(id=>av.includes(id)).slice(0,2);const fr=av.filter(id=>!st.includes(id)&&(sk(id).m==null||sk(id).m<.84)).slice(0,st.length>=2?1:2);return{st,fr,all:[...st,...fr]}}
+function pickSucc(ex){const av=ORDER.filter(id=>available(id)&&!ex.includes(id));let s=av.filter(id=>(sk(id).m||0)>=.74);if(!s.length)s=av.filter(id=>sk(id).m!=null).sort((a,b)=>sk(b).m-sk(a).m).slice(0,3);return s}
+function gen(id,opt={}){const q=SKM[id].gen();q.s=id;q.p=q.p||SKM[id].p||(q.k==='frac'?'Answer as a fraction, like 3/4':q.k==='rem'?'Answer like 9 R 2':'');q.t=q.t||plain(q.h);if(opt.teach&&sk(id).att===0&&!sk(id).taught)q.teach=true;return q}
+function check(q,inp){if(q.k==='choice')return inp===q.a;const s=String(inp).replace(/,/g,'').replace(/\s/g,'');
+ if(q.k==='num'){if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return false;return Math.abs(parseFloat(s)-q.a)<1e-9}
+ if(q.k==='rem'){const m=s.match(/^(\d+)R(\d+)$/);return!!m&&+m[1]===q.a[0]&&+m[2]===q.a[1]}
+ if(q.k==='frac'){let n,d;const m=s.match(/^(\d+)\/(\d+)$/);if(m){n=+m[1];d=+m[2]}else if(/^\d+$/.test(s)){n=+s;d=1}else return false;if(!d)return false;if(n*q.a[1]!==q.a[0]*d)return false;if(q.low&&m&&gcd(n,d)!==1)return false;return true}
+ return false}
+function ansHtml(q){if(q.k==='choice')return(q.ch.find(c=>c.v===q.a)||{h:q.a}).h;if(q.k==='rem')return`${q.a[0]} R ${q.a[1]}`;if(q.k==='frac'){const g=gcd(q.a[0],q.a[1]),n=q.a[0]/g,d=q.a[1]/g;return d===1?String(n):F(n,d)}return fmt(q.a)}
+function givenText(q,g){if(q.k==='choice')return plain((q.ch.find(c=>c.v===g)||{h:g}).h);return String(g).replace(/R/,' R ')}
+
+/* ============ sound ============ */
+let sound=true;try{sound=localStorage.getItem('dojoSound')!=='off'}catch(e){}
+let ac=null;
+function thwack(good=true){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;if(good){const len=.12,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=ac.createGain();g.gain.value=.5;src.connect(f).connect(g).connect(ac.destination);src.start(t)}else{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.18);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)}}catch(e){}}
+const sndBtn=document.getElementById('snd');
+const setSnd=()=>{sndBtn.textContent=sound?'Sound on':'Sound off'};setSnd();
+sndBtn.onclick=()=>{sound=!sound;try{localStorage.setItem('dojoSound',sound?'on':'off')}catch(e){}setSnd()};
+
+/* ============ views ============ */
+const app=document.getElementById('app');
+const show=h=>{app.innerHTML=h;window.scrollTo(0,0)};
+const beltChip=b=>`<span class="belt ${b<0?'bx':'b'+b}"></span>`;
+
+function rackSvg(){const counts=BN.map((_,i)=>ORDER.filter(id=>belt(id)===i).length);const W=720,H=270;let g='';
+ for(let i=0;i<7;i++){const x=70+i*96,c=BHEX[i],op=counts[i]?1:.28;g+=`<g opacity="${op}"><path d="M${x-14} 52 L${x-24} 178 L${x-10} 180 L${x-2} 60 Z" fill="${c}" stroke="rgba(0,0,0,.25)"/><path d="M${x+14} 52 L${x+22} 172 L${x+8} 174 L${x+2} 60 Z" fill="${c}" stroke="rgba(0,0,0,.25)"/><rect x="${x-18}" y="40" width="36" height="24" rx="5" fill="${c}" stroke="rgba(0,0,0,.3)"/><rect x="${x-18}" y="40" width="36" height="7" rx="3" fill="rgba(255,255,255,.18)"/></g><text x="${x}" y="222" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="30" fill="currentColor">${counts[i]}</text><text x="${x}" y="248" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="15" fill="currentColor" opacity=".7">${BN[i]}</text>`}
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Belt rack: how many topics are at each belt"><rect x="20" y="22" width="${W-40}" height="22" rx="6" fill="var(--wood)"/><rect x="20" y="22" width="${W-40}" height="6" rx="3" fill="rgba(255,255,255,.18)"/><rect x="34" y="12" width="14" height="40" rx="4" fill="var(--wood2)"/><rect x="${W-48}" y="12" width="14" height="40" rx="4" fill="var(--wood2)"/>${g}</svg>`}
+
+function beltWall(){return`<div class="groups">${Object.entries(GROUPS).map(([g,gn])=>`<div class="card grp"><h4>${gn}</h4>${SK.filter(s=>s.g===g).map(s=>{const b=belt(s.id),lock=b<0;return`<div class="sk${lock?' lock':''}"><span class="nm">${s.n}${s.gr===6?' <span class="mut small">· bonus</span>':''}</span>${beltChip(b)}<span class="bl">${lock?(available(s.id)?'Ready':'Locked'):BN[b]}</span></div>`}).join('')}</div>`).join('')}</div>`}
+
+function home(){const done=state.sessions.some(s=>s.d===today()&&s.done);const first=!state.sessions.length;const blacks=ORDER.filter(id=>belt(id)===6),blue=ORDER.filter(id=>belt(id)>=4).length,trained=ORDER.filter(id=>sk(id).att>0).length;
+ show(`<section class="hero"><div><h2>${first?'Welcome to the dojo, Charlie':done?'Training done today, Charlie':'Ready to train, Charlie?'}</h2>
+ <p>${first?'Your first few sessions are placement rounds. Sensei will find out what you already know, starting easy. Each session takes about 4 to 7 minutes, and the better you do, the sooner you finish.':done?'Nice work today. The dojo opens again tomorrow for your next session.':state.placementDone?'Warm-up, Board Break, Training, Cool-down. About 4 to 7 minutes. Strong strikes finish it faster.':'Placement continues today. Sensei is still finding your level, so some questions might be new. That is fine.'}</p>
+ <div class="row">${done?'':'<button class="btn" id="go">Begin training</button>'}</div></div>
+ <div class="rack">${rackSvg()}</div></section>
+ ${state.started?`<div class="since"><span class="pill">Since ${nice2(state.started)}: ${state.sessions.filter(s=>s.done).length} sessions</span><span class="pill">${blacks.length} black belt${blacks.length===1?'':'s'}</span><span class="pill">${blue} topics at blue or higher</span><span class="pill">${trained} of ${ORDER.length} topics trained</span></div>`:''}
+ ${blacks.length?`<div class="sect"><h3>Your black belts</h3><div class="row">${blacks.map(id=>`<span class="pill">${SKM[id].n}</span>`).join('')}</div></div>`:''}
+ <div class="sect"><h3>Your belts</h3>${beltWall()}</div>
+ <div class="foot"><button class="link" id="par">Sensei's notes (for Dad)</button><span class="mut small">Progress saved on this iPad</span></div>`);
+ const g=document.getElementById('go');if(g)g.onclick=startSession;document.getElementById('par').onclick=parent}
+
+/* ============ session ============ */
+let S=null,cur=null,timerRaf=0;
+const elapsed=()=>Date.now()-S.start;
+function snapBelts(){const o={};for(const id of ORDER)o[id]=belt(id);return o}
+function startSession(){if(state.sessions.some(s=>s.d===today()&&s.done)){home();return}if(!state.started)state.started=today();
+ S={id:Date.now(),start:Date.now(),d:today(),per:{},errs:[],place:[],b0:snapBelts(),n:0,c:0,board:null,si:0,placeSess:!state.placementDone};
+ S.secs=S.placeSess?[mkWarm(3),mkPlace(),mkBoard(10),mkCool()]:[mkWarm(5),mkBoard(15),mkTrain(),mkCool()];
+ runSecs()}
+function stepsHtml(){return`<div class="steps">${S.secs.map((s,i)=>`<span class="${i<S.si?'past':i===S.si?'now':''}">${s.title}</span>`).join('')}</div>`}
+function runSecs(){const sec=S.secs[S.si];if(!sec)return finishSession();if(sec.skip&&sec.skip()){S.si++;return runSecs()}sec.init&&sec.init();
+ show(`<div class="intro">${stepsHtml()}<h2>${sec.title}</h2><p>${sec.desc()}</p><button class="btn" id="b">Begin</button></div>`);document.getElementById('b').onclick=()=>loop(sec)}
+function loop(sec){if(sec.done()){endSec(sec);return}const q=sec.next();if(!q){endSec(sec);return}const go=()=>ask(q,sec);if(q.teach){sk(q.s).taught=true;teach(q.s,go)}else go()}
+function endSec(sec){cancelAnimationFrame(timerRaf);sec.end&&sec.end();checkpoint();S.si++;runSecs()}
+function teach(id,go){const s=SKM[id];show(`<div class="intro"><p class="mut" style="margin:0 0 6px;font-weight:800">New technique</p><h2>${s.n}</h2><div class="tip" style="font-size:20px">${s.l}</div><button class="btn" id="b">Let's train</button></div>`);document.getElementById('b').onclick=go}
+
+function ask(q,sec){const h=sec.hdr();cur={q,sec,inp:'',t0:performance.now(),busy:false};
+ const extras=q.k==='frac'?['/']:q.k==='rem'?['R']:q.k==='num'?['.']:[];
+ const pad=q.k==='choice'?'':`<div class="pad">${[7,8,9,4,5,6,1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${extras.length?`<button class="ex" data-k="${extras[0]}">${extras[0]==='R'?'R':extras[0]}</button>`:'<span></span>'}<button data-k="0">0</button><button class="ex" data-k="del" aria-label="Delete">⌫</button><button class="go" data-k="go">Strike!</button></div>`;
+ show(`<div class="bar"><button class="tbtn" style="background:var(--line);color:var(--ink)" id="quit">Leave</button><span class="t">${sec.title}</span><div class="meter${h.timer?' time':''}"><i id="mt" style="width:${Math.round((h.timer?0:h.pct)*100)}%"></i></div><span class="cnt">${h.txt}</span></div>
+ <div class="arena"><div class="card qbox">${h.board?`<div class="boardfx" id="bfx"><svg viewBox="0 0 220 90"><g class="l"><rect x="10" y="20" width="100" height="56" rx="4" fill="#d9a86a" stroke="#8a5a2e" stroke-width="3"/><path d="M22 34h80M22 52h70M22 66h76" stroke="#b98245" stroke-width="2"/></g><g class="r"><rect x="110" y="20" width="100" height="56" rx="4" fill="#d9a86a" stroke="#8a5a2e" stroke-width="3"/><path d="M118 34h80M126 52h70M120 66h76" stroke="#b98245" stroke-width="2"/></g></svg></div>`:''}
+ <span class="flash" id="fl">Kiai!</span>${q.p?`<div class="prompt">${q.p}</div>`:''}<div class="q${q.story?' story':''}">${q.h}</div>
+ ${q.k==='choice'?`<div class="choices">${q.ch.map(c=>`<button data-v="${esc(c.v)}">${c.h}</button>`).join('')}</div>`:`<div class="ans" id="ans"><span class="ph">Type your answer</span></div>`}
+ <div class="inline" id="inl"></div>${h.skip?`<button class="skipb" id="skp">I haven't learned this yet</button>`:''}</div>${pad}</div>`);
+ document.getElementById('quit').onclick=quitAsk;
+ if(h.skip)document.getElementById('skp').onclick=()=>{if(cur.busy)return;cur.busy=true;h.skip();cur=null;loop(sec)};
+ app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>submit(b.dataset.v,b));
+ if(h.timer){const mt=document.getElementById('mt');const tick=()=>{const f=Math.min(1,(performance.now()-h.timer.t0)/h.timer.max);mt.style.width=(f*100)+'%';if(f>=1){if(cur&&!cur.busy){cur.busy=true;cur=null;endSec(sec)}return}timerRaf=requestAnimationFrame(tick)};cancelAnimationFrame(timerRaf);timerRaf=requestAnimationFrame(tick)}}
+function key(k){if(!cur||cur.busy)return;if(k==='go'){if(cur.inp)submit(cur.inp);return}if(k==='del')cur.inp=cur.inp.slice(0,-1);else if(cur.inp.length<10){if((k==='.'&&cur.inp.includes('.'))||(k==='/'&&(cur.inp.includes('/')||!cur.inp))||(k==='R'&&(cur.inp.includes('R')||!cur.inp)))return;cur.inp+=k}
+ const a=document.getElementById('ans');if(a)a.innerHTML=cur.inp?esc(cur.inp.replace('R',' R ')):'<span class="ph">Type your answer</span>'}
+document.addEventListener('keydown',e=>{if(!cur||cur.busy||cur.q.k==='choice')return;const k=e.key;let m=null;if(/^[0-9]$/.test(k)||k==='.'||k==='/')m=k;else if(k==='r'||k==='R')m='R';else if(k==='Backspace')m='del';else if(k==='Enter')m='go';if(m){e.preventDefault();key(m)}});
+function submit(given,btn){const c=cur;if(!c||c.busy)return;c.busy=true;const ms=performance.now()-c.t0;const{q,sec}=c;const ok=check(q,given);record(q,ok,ms,given,sec);const h=sec.hdr();
+ const a=document.getElementById('ans');if(a)a.classList.add(ok?'ok':'no');if(btn)btn.classList.add(ok?'ok':'no');
+ const next=()=>{cur=null;sec.after(q,ok,ms);loop(sec)};
+ if(ok){thwack(true);document.getElementById('fl').classList.add('on');const bf=document.getElementById('bfx');if(bf)bf.classList.add('hit');setTimeout(next,h.board?380:450)}
+ else{thwack(false);if(h.quick){if(btn)app.querySelectorAll('.choices button').forEach(b=>{if(b.dataset.v===q.a)b.classList.add('ok')});document.getElementById('inl').innerHTML=`Answer: ${ansHtml(q)}`;setTimeout(next,1500)}
+  else{const ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="card"><h3>Not quite</h3><div class="mut">${q.story?esc(q.t):q.h}</div><div class="big">${ansHtml(q)}</div><div class="mut small">You answered: ${esc(givenText(q,given))}</div><div class="tip">${q.tip||''}</div><button class="btn" id="gi">Got it</button></div>`;document.body.appendChild(ov);const gi=ov.querySelector('#gi');setTimeout(()=>gi.focus(),250);gi.onclick=()=>{ov.remove();next()}}}}
+function quitAsk(){const ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="card"><h3 style="color:var(--ink)">Leave the dojo?</h3><p>Your work so far is saved.</p><div class="row" style="justify-content:center"><button class="btn ghost" id="st">Keep training</button><button class="btn" id="lv">Leave</button></div></div>`;document.body.appendChild(ov);
+ ov.querySelector('#st').onclick=()=>ov.remove();ov.querySelector('#lv').onclick=()=>{ov.remove();cancelAnimationFrame(timerRaf);cur=null;checkpoint();S=null;home()}}
+
+function record(q,ok,ms,given,sec){S.lastAct=Date.now();S.n++;if(ok)S.c++;const k=sk(q.s);k.att++;if(ok)k.cor++;k.ms+=Math.min(ms,120000);k.last=S.d;if(!k.days.includes(S.d)){k.days.push(S.d);if(k.days.length>30)k.days.shift()}
+ if(!q.place){const t=SKM[q.s].t,sc=ok?(ms<=t?1:ms<=2*t?.8:.6):0;if(k.m==null)k.m=.3;k.m=Math.max(0,Math.min(1,k.m+(ok?.2:.15)*(sc-k.m)));const p=S.per[q.s]||(S.per[q.s]=[0,0,0]);p[0]++;if(ok)p[1]++;p[2]+=Math.min(ms,120000)}
+ if(!ok){const e={d:S.d,s:q.s,t:q.t,g:givenText(q,given),a:plain(ansHtml(q)),pl:!!q.place};S.errs.push(e);state.errors.push(e);if(state.errors.length>150)state.errors.splice(0,state.errors.length-150)}}
+
+/* ---- sections ---- */
+function mkWarm(n){let got=0,i=0,pool=[];return{title:'Warm-up',desc:()=>'A few moves you know well, to get loose.',
+ init(){const s=pickSucc([]),due=s.filter(isDue);pool=due.length>=2?due:s.length?s:['add20']},done:()=>got>=n||i>=n+4,next(){i++;return gen(pick(pool))},after(q,ok){if(ok)got++},hdr:()=>({txt:`${Math.max(0,n-got)} to go`,pct:got/n})}}
+function boardPool(){const p=FACTS.filter(id=>(sk(id).m||0)>=.5);const w=[];for(const id of p){const c=belt(id)>=6?1:3;for(let j=0;j<c;j++)w.push(id)}return w}
+function bestBoard(N){const b=state.boards.filter(x=>x.n===N&&x.got>=N).map(x=>x.ms);return b.length?Math.min(...b):null}
+function mkBoard(N){let got=0,errs=0,t0=0,pool=[];const MAX=100000;return{title:'Board Break',desc:()=>{const b=bestBoard(N);return`Break ${N} boards as fast as you can. Each right answer breaks one. ${b?`Your best: ${secs(b)}.`:'This is your first try, so any time is your best.'}`},
+ skip:()=>!boardPool().length,init(){pool=boardPool();t0=0},done:()=>got>=N||(t0&&performance.now()-t0>=MAX),next(){if(!t0)t0=performance.now();return gen(pick(pool))},after(q,ok){ok?got++:errs++},
+ end(){const ms=Math.min(performance.now()-(t0||performance.now()),MAX);S.board={n:N,got,ms,errs,best:bestBoard(N)};state.boards.push({d:S.d,n:N,got,ms,errs});if(state.boards.length>200)state.boards.shift()},
+ hdr:()=>({txt:`${got} / ${N} boards`,pct:got/N,timer:{t0:t0||performance.now(),max:MAX},board:true,quick:true})}}
+function mkTrain(){const need=16,PAT=['F','S','F','F','S'];let got=0,i=0,retry=[],forceS=0,fw=0,focus={st:[],fr:[],all:[]},succ=[],wf=[];return{title:'Training',
+ desc:()=>{const f=focus.all.map(id=>SKM[id].n);return f.length?`Today's focus: ${f.join(', ')}. Mixed in with moves you already know. ${need} strikes to finish.`:`You've got everything in the dojo well in hand. Today is a mixed review. ${need} strikes to finish.`},
+ init(){focus=pickFocus();succ=pickSucc(focus.all);wf=[...focus.st,...focus.st,...focus.fr]},
+ done:()=>got>=need||elapsed()>6.1*60000,
+ next(){const due=retry.find(x=>x.at<=i);if(due){retry.splice(retry.indexOf(due),1);i++;return due.q}let slot=PAT[i%5];if(forceS>0){slot='S';forceS--}i++;
+  if(slot==='F'&&wf.length)return gen(pick(wf),{teach:true});if(succ.length)return gen(pick(succ));if(wf.length)return gen(pick(wf),{teach:true});return gen('add20')},
+ after(q,ok){if(ok)got++;else retry.push({q:Object.assign({},q,{teach:false}),at:i+2});if(focus.all.includes(q.s)){if(!ok){fw++;if(fw>=2){forceS=2;fw=0}}else fw=0}},
+ hdr:()=>({txt:`${Math.max(0,need-got)} strikes to go`,pct:got/need})}}
+function mkCool(){let got=0,i=0,pool=[];return{title:'Cool-down',desc:()=>'Two easy ones to finish strong.',init(){pool=ORDER.filter(id=>(sk(id).m||0)>=.62).sort((a,b)=>sk(b).m-sk(a).m).slice(0,3);if(!pool.length)pool=['add20']},done:()=>got>=2||i>=5,next(){i++;return gen(pick(pool))},after(q,ok){if(ok)got++},hdr:()=>({txt:`${Math.max(0,2-got)} to go`,pct:got/2})}}
+function descendants(id){const out=new Set,st=[id];while(st.length){const x=st.pop();for(const s of SK)if(s.pre.includes(x)&&!out.has(s.id)){out.add(s.id);st.push(s.id)}}return[...out]}
+function mkPlace(){let queue=[],cu=null,cnt=0,sc=0,msSum=0,wrong=0,insert=0;const total=ORDER.length;
+ const succPool=()=>{const s=ORDER.filter(id=>(sk(id).m||0)>=.74);return s.length?s:['add20']};
+ function fin(notYet){const k=sk(cu);k.placed=true;k.m=sc>=3?(msSum/3<=SKM[cu].t?.86:.8):notYet&&sc===0?.15:[.2,.4,.6][sc];S.place.push({id:cu,sc});if(sc<=1){for(const d of descendants(cu))if(!sk(d).placed&&!state.pskip.includes(d))state.pskip.push(d);queue=queue.filter(x=>!state.pskip.includes(x));insert=2}cu=null}
+ return{title:'Placement',desc:()=>`Sensei wants to see what you already know. It starts easy and gets harder. Missing some is expected. If a topic is new to you, tap "I haven't learned this yet".`,
+ init(){queue=ORDER.filter(id=>!sk(id).placed&&!state.pskip.includes(id))},
+ done(){if(insert>0)return false;if(elapsed()>6*60000)return true;if(!cu&&(!queue.length||elapsed()>4.6*60000))return true;return false},
+ next(){if(insert>0){insert--;return gen(pick(succPool()))}if(!cu){cu=queue.shift();cnt=0;sc=0;msSum=0;wrong=0}cnt++;const q=gen(cu);q.place=true;return q},
+ after(q,ok,ms){if(!q.place||q.s!==cu)return;if(ok){sc++;msSum+=ms}else wrong++;if(cnt>=3||wrong>=2)fin(false)},
+ end(){cu=null;state.placementDone=ORDER.every(id=>sk(id).placed||state.pskip.includes(id))},
+ hdr:()=>({txt:`${ORDER.filter(id=>sk(id).placed||state.pskip.includes(id)).length} of ${total} topics checked`,pct:ORDER.filter(id=>sk(id).placed||state.pskip.includes(id)).length/total,quick:true,skip:cu?()=>fin(true):null})}}
+
+/* ---- saving the session ---- */
+function sessRec(done){return{id:S.id,d:S.d,dur:Math.min((done?Date.now():(S.lastAct||Date.now()))-S.start,12*60000),n:S.n,c:S.c,per:S.per,place:S.place,board:S.board?{n:S.board.n,got:S.board.got,ms:S.board.ms}:null,done}}
+function checkpoint(){if(!S)return;const rec=sessRec(false);const i=state.sessions.findIndex(s=>s.id===S.id);if(i>=0)state.sessions[i]=rec;else state.sessions.push(rec);if(state.sessions.length>300)state.sessions.shift();save()}
+function finishSession(){cancelAnimationFrame(timerRaf);const rec=sessRec(true);const changes=[];for(const id of ORDER){const b0=S.b0[id],b1=belt(id);if(b1>b0&&b0>=0)changes.push({id,from:b0,to:b1})}rec.belts=changes;
+ for(const id in S.per){const e=S.errs.filter(x=>x.s===id&&!x.pl).length;sk(id).lastErr=e}
+ const i=state.sessions.findIndex(s=>s.id===S.id);if(i>=0)state.sessions[i]=rec;else state.sessions.push(rec);
+ let scroll=null;const key=weeklyDue();if(key){scroll=buildSummary(key);state.summaries.push(scroll);if(state.summaries.length>60)state.summaries.shift();state.lastSumKey=key;state.lastSumTo=S.d;state.beltSnap=snapBelts()}
+ save();results(rec,changes,scroll)}
+function results(rec,changes,scroll){const acc=rec.n?Math.round(rec.c/rec.n*100):0;const seen=new Set,errs=S.errs.filter(e=>{const k=e.t+'|'+e.g;if(seen.has(k))return false;seen.add(k);return true});const B=S.board;const placed=S.place.filter(p=>p.sc>=2);
+ show(`<div style="margin-bottom:6px"><h2 style="font-size:clamp(30px,5vw,44px)">Session complete</h2><p class="mut" style="margin:6px 0 0">${placed.length&&S.placeSess?'Placement is going well. ':''}Well trained, Charlie.</p></div>
+ <div class="stats"><div class="stat"><b>${mins(rec.dur)}</b><span>minutes</span></div><div class="stat"><b>${rec.c} / ${rec.n}</b><span>right answers</span></div><div class="stat"><b>${acc}%</b><span>accuracy</span></div>${B?`<div class="stat"><b>${B.got>=B.n?secs(B.ms):B.got+' boards'}</b><span>Board Break${B.got>=B.n&&B.best!=null?(B.ms<B.best?' · new best!':` · best ${secs(B.best)}`):''}</span></div>`:''}</div>
+ ${changes.length?`<div class="card" style="margin-bottom:16px"><h3 style="font-size:22px;margin-bottom:8px">Belt up!</h3><ul class="list">${changes.map(c=>`<li>${beltChip(c.from)} → ${beltChip(c.to)} <b>${SKM[c.id].n}</b><span class="mut">${BN[c.from]} to ${BN[c.to]}</span></li>`).join('')}</ul></div>`:''}
+ ${S.placeSess&&S.place.length?`<div class="card" style="margin-bottom:16px"><h3 style="font-size:22px;margin-bottom:8px">Placement so far</h3><ul class="list">${S.place.map(p=>`<li>${beltChip(belt(p.id))}<b>${SKM[p.id].n}</b><span class="mut">${BN[belt(p.id)]} belt</span></li>`).join('')}</ul></div>`:''}
+ <div class="card"><h3 style="font-size:22px;margin-bottom:8px">${errs.length?"Sensei's corrections":'No mistakes today'}</h3>${errs.length?`<ul class="list err">${errs.map(e=>`<li><span class="qq">${esc(e.t)}</span><span>You said <span class="yy">${esc(e.g)}</span></span><span>Answer <span class="cc">${esc(e.a)}</span></span></li>`).join('')}</ul>`:'<p>Every strike landed.</p>'}</div>
+ <div class="row" style="margin-top:22px">${scroll?'<button class="btn" id="sc">Open the Weekly Scroll</button>':'<button class="btn" id="hm">See my belts</button>'}</div>`);
+ if(scroll)document.getElementById('sc').onclick=()=>{scrollView(scroll,true)};else document.getElementById('hm').onclick=()=>{S=null;home()}}
+
+/* ============ weekly scroll ============ */
+function satKeyOf(ds){const d=pd(ds);d.setDate(d.getDate()-((d.getDay()+1)%7));return ymd(d)}
+function weeklyDue(){const key=satKeyOf(today());if(state.lastSumKey===key)return null;const prior=state.sessions.filter(s=>(s.n>0||(s.place&&s.place.length))&&s.d<key&&(!state.lastSumTo||s.d>state.lastSumTo));return prior.length?key:null}
+function buildSummary(key){const ss=state.sessions.filter(s=>(s.n>0||(s.place&&s.place.length))&&(!state.lastSumTo||s.d>state.lastSumTo));const first=!state.summaries.length;
+ const agg={};let n=0,c=0,dur=0;for(const s of ss){n+=s.n;c+=s.c;dur+=s.dur;for(const id in s.per){const a=agg[id]||(agg[id]=[0,0,0]);a[0]+=s.per[id][0];a[1]+=s.per[id][1];a[2]+=s.per[id][2]}}
+ const cur=snapBelts();const newBelts=ORDER.filter(id=>cur[id]>=0&&cur[id]>(state.beltSnap[id]??-1)).map(id=>({id,from:state.beltSnap[id]??-1,to:cur[id]}));
+ const strong=Object.entries(agg).filter(([,a])=>a[0]>=5&&a[1]/a[0]>=.9).sort((x,y)=>y[1][0]-x[1][0]).slice(0,5).map(([id,a])=>({id,n:a[0],acc:Math.round(a[1]/a[0]*100),avg:a[2]/a[0]}));
+ const struggled=Object.entries(agg).filter(([id,a])=>a[0]>=5&&(a[1]/a[0]<.75||(sk(id).m<.62&&sk(id).att>=8))).map(([id,a])=>({id,n:a[0],acc:Math.round(a[1]/a[0]*100)}));
+ const from=ss.length?ss[0].d:today(),to=today();
+ const wb=state.boards.filter(b=>b.d>=from&&b.got>=b.n&&b.n===15).map(b=>b.ms),pb=state.boards.filter(b=>b.d<from&&b.got>=b.n&&b.n===15).map(b=>b.ms);
+ const keep=struggled.map(s=>s.id).slice(0,3);const sIds=strong.map(x=>x.id);const nextUp=ORDER.filter(id=>available(id)&&!keep.includes(id)&&!sIds.includes(id)&&(sk(id).m==null||sk(id).m<.84)).slice(0,3);const soon=ORDER.filter(id=>!available(id)&&SKM[id].pre.every(p=>available(p))).slice(0,2);
+ return{key,from,to,first,sessions:ss.length,minutes:Math.round(dur/60000),n,c,newBelts,strong,struggled,speed:{best:wb.length?Math.min(...wb):null,prev:pb.length?Math.min(...pb):null},plan:{keep,next:nextUp,soon},times:ss.map(s=>({d:s.d,dur:s.dur,done:!!s.done})),topics:Object.keys(agg).length,blacks:ORDER.filter(id=>belt(id)===6).length}}
+function timesHtml(sm){const t=sm.times||[];if(!t.length)return'';const fin=t.filter(x=>x.done);const avg=fin.length?fin.reduce((a,x)=>a+x.dur,0)/fin.length:0;const fast=fin.length?Math.min(...fin.map(x=>x.dur)):0;return`<h3>Session times</h3><div class="row">${t.map(x=>`<span class="pill">${nice(x.d)} · ${mins(x.dur)}${x.done?'':' (left early)'}</span>`).join('')}</div>${fin.length?`<p style="margin-top:10px">Average ${mins(avg)} per session. Quickest: ${mins(fast)}.</p>`:''}`}
+function scrollView(sm,fromSession){const acc=sm.n?Math.round(sm.c/sm.n*100):0;const nm=id=>SKM[id]?SKM[id].n:id;
+ const speedLine=sm.speed.best==null?'':sm.speed.prev==null?`Your fastest Board Break this week: ${secs(sm.speed.best)}.`:sm.speed.best<sm.speed.prev?`Board Break: ${secs(sm.speed.best)} this week, faster than your earlier best of ${secs(sm.speed.prev)}.`:`Board Break: ${secs(sm.speed.best)} this week. Your all-time best is ${secs(sm.speed.prev)}.`;
+ show(`<div class="scroll"><p class="mut" style="font-weight:800;margin:0">Weekly Scroll</p><h2>${nice2(sm.from)} to ${nice2(sm.to)}</h2>
+ <div class="stats"><div class="stat"><b>${sm.sessions}</b><span>sessions</span></div><div class="stat"><b>${sm.minutes}</b><span>minutes trained</span></div><div class="stat"><b>${sm.n}</b><span>questions</span></div><div class="stat"><b>${acc}%</b><span>right</span></div></div>
+ ${timesHtml(sm)}<div class="cols"><div>
+ <h3>${sm.first?'Your starting belts':'Belts earned this week'}</h3>${sm.newBelts.length?`<ul class="list">${sm.newBelts.filter(b=>!sm.first||b.to>=3).slice(0,12).map(b=>`<li>${beltChip(b.to)}<b>${nm(b.id)}</b><span class="mut">${BN[b.to]}</span></li>`).join('')}</ul>${sm.first?`<p class="mut small">Showing topics at green or higher. All your belts are on the home screen.</p>`:''}`:'<p>No new belts this week. Belts take steady practice across several days.</p>'}
+ <h3>What you did really well</h3>${sm.strong.length?`<ul class="list">${sm.strong.map(s=>`<li><b>${nm(s.id)}</b><span class="mut">${s.acc}% right over ${s.n} questions</span></li>`).join('')}</ul>`:'<p>You put in solid work across lots of topics.</p>'}${speedLine?`<p>${speedLine}</p>`:''}
+ </div><div>
+ ${sm.struggled.length?`<h3>What you worked hard on</h3><ul class="list">${sm.struggled.map(s=>`<li><b>${nm(s.id)}</b><span class="mut">${s.acc}% right so far</span></li>`).join('')}</ul><p>These take more practice, and Sensei will keep bringing them back until they click.</p>`:''}
+ <h3>The plan for next week</h3><ul class="list">${sm.plan.keep.map(id=>`<li>Keep training <b>${nm(id)}</b></li>`).join('')}${sm.plan.next.map(id=>`<li>${sk(id).att?'Level up':'Start'} <b>${nm(id)}</b></li>`).join('')}${sm.plan.soon.map(id=>`<li>Coming soon: <b>${nm(id)}</b></li>`).join('')}<li>Quick reviews to keep your ${sm.blacks?`${sm.blacks} black belt${sm.blacks===1?'':'s'}`:'strong topics'} sharp</li></ul>
+ </div></div></div><div class="row" style="margin-top:28px"><button class="btn" id="dn">${fromSession?'See my belts':'Back'}</button></div>`);
+ document.getElementById('dn').onclick=()=>{if(fromSession){S=null;home()}else parent()}}
+
+/* ============ parent notes ============ */
+function parent(){const ss=state.sessions.filter(s=>s.done);const tot=ss.reduce((a,s)=>a+s.dur,0);const blacks=ORDER.filter(id=>belt(id)===6).length;const near=blacks/ORDER.length;const st=struggling();
+ const rows=ORDER.map(id=>{const s=SKM[id],k=sk(id),b=belt(id);return`<tr><td>${GROUPS[s.g]}</td><td><b>${s.n}</b>${s.gr===6?' <span class="mut">(G6)</span>':''}</td><td>${b<0?(available(id)?'Ready':'Locked'):BN[b]}</td><td class="n">${k.m==null?'':Math.round(k.m*100)+'%'}</td><td class="n">${k.att}</td><td class="n">${k.att?Math.round(k.cor/k.att*100)+'%':''}</td><td class="n">${k.att?secs(k.ms/k.att):''} <span class="mut">/ ${secs(s.t)}</span></td><td>${k.last?nice2(k.last):''}</td></tr>`}).join('');
+ show(`<div style="margin:0 0 14px"><h2 style="font-size:clamp(30px,5vw,44px)">Sensei's notes</h2><p class="mut" style="margin:6px 0 0">For Dan. Charlie's full record, saved on this iPad.</p></div>
+ ${near>=.8?`<div class="note">Charlie has black belts in ${blacks} of ${ORDER.length} topics. Time to extend the curriculum: bring this app back to Claude and add the next block of topics.</div>`:''}
+ 
+ <div class="stats"><div class="stat"><b>${ss.length}</b><span>sessions since ${state.started?nice2(state.started):'—'}</span></div><div class="stat"><b>${ss.length?mins(tot/ss.length):'—'}</b><span>average session</span></div><div class="stat"><b>${blacks} / ${ORDER.length}</b><span>black belts</span></div><div class="stat"><b>${state.placementDone?'Done':ORDER.filter(id=>sk(id).placed||state.pskip.includes(id)).length+' / '+ORDER.length}</b><span>placement</span></div></div>
+ <div class="card"><h3 style="font-size:22px">Needs work now</h3>${st.length?`<ul class="list">${st.map(id=>`<li><b>${SKM[id].n}</b><span class="mut">${BN[belt(id)]} · ${sk(id).att} tries · ${Math.round(sk(id).cor/sk(id).att*100)}% right</span></li>`).join('')}</ul>`:'<p>Nothing is flagged as a struggle right now.</p>'}</div>
+ <div class="sect"><h3>Every topic</h3><div class="card scrollx"><table class="stack"><thead><tr><th>Group</th><th>Topic</th><th>Belt</th><th>Mastery</th><th>Tries</th><th>Right</th><th>Avg time / target</th><th>Last</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="sect"><h3>Recent sessions</h3><div class="card scrollx"><table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Questions</th><th>Right</th><th>Board Break</th><th>Type</th></tr></thead><tbody>${ss.slice(-20).reverse().map(s=>`<tr><td>${nice(s.d)}</td><td class="n">${mins(s.dur)}</td><td class="n">${s.n}</td><td class="n">${s.n?Math.round(s.c/s.n*100)+'%':''}</td><td class="n">${s.board?(s.board.got>=s.board.n?secs(s.board.ms)+` (${s.board.n})`:`${s.board.got}/${s.board.n}`):''}</td><td>${s.place&&s.place.length?'Placement':'Training'}</td></tr>`).join('')||'<tr><td colspan="6">No sessions yet.</td></tr>'}</tbody></table></div></div>
+ <div class="sect"><h3>Recent mistakes</h3><div class="card scrollx"><table class="stack"><thead><tr><th>Date</th><th>Topic</th><th>Question</th><th>He said</th><th>Answer</th></tr></thead><tbody>${state.errors.slice(-40).reverse().map(e=>`<tr><td>${nice2(e.d)}</td><td>${esc(SKM[e.s]?SKM[e.s].n:e.s)}${e.pl?' <span class="mut">(placement)</span>':''}</td><td>${esc(e.t)}</td><td>${esc(e.g)}</td><td>${esc(e.a)}</td></tr>`).join('')||'<tr><td colspan="5">No mistakes recorded.</td></tr>'}</tbody></table></div></div>
+ <div class="sect"><h3>Weekly scrolls</h3><div class="card">${state.summaries.length?state.summaries.slice().reverse().map((s,i)=>`<div class="row" style="justify-content:space-between;border-top:${i?'1px solid var(--line)':'0'};padding:8px 0"><span><b>${nice2(s.from)} to ${nice2(s.to)}</b> <span class="mut">· ${s.sessions} sessions · ${s.n?Math.round(s.c/s.n*100):0}% right${s.times&&s.times.some(x=>x.done)?` · avg ${mins(s.times.filter(x=>x.done).reduce((q,x)=>q+x.dur,0)/s.times.filter(x=>x.done).length)}`:''}</span></span><button class="btn ghost" data-k="${esc(s.key)}">Open</button></div>`).join(''):'<p>The first scroll appears at the first session on Saturday, Sunday or Monday.</p>'}</div></div>
+ <div class="sect"><h3>Data</h3><div class="card"><p class="small mut">Copy a backup of all progress (paste it somewhere safe, or into a chat with Claude). Restore replaces the current progress with a pasted backup. Reset erases everything and starts placement again.</p><div class="row"><button class="btn ghost" id="cp">Copy progress data</button><button class="btn ghost" id="rs">Reset all progress</button><span id="msg" class="small"></span></div><details style="margin-top:12px"><summary>Restore from a backup</summary><textarea id="rt" rows="4" style="width:100%;font:16px Nunito,sans-serif;margin:10px 0;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)" placeholder="Paste backup data here"></textarea><button class="btn ghost" id="rb">Restore</button></details></div></div>
+ <div class="row" style="margin-top:24px"><button class="btn" id="bk">Back to the dojo</button></div>`);
+ document.getElementById('bk').onclick=home;
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const s=state.summaries.find(x=>x.key===b.dataset.k);if(s)scrollView(s,false)});
+ document.getElementById('cp').onclick=async()=>{const m=document.getElementById('msg');try{await navigator.clipboard.writeText(JSON.stringify(state));m.textContent='Copied.'}catch(e){m.textContent='Copy was blocked here.'}};
+ document.getElementById('rb').onclick=()=>{const m=document.getElementById('msg');try{const d=JSON.parse(document.getElementById('rt').value);if(!d||typeof d!=='object'||!d.skills||!Array.isArray(d.sessions))throw 0;state=fix(d);save();parent();document.getElementById('msg').textContent='Backup restored.'}catch(e){m.textContent='That doesn\'t look like Math Dojo backup data.'}};
+ let arm=0;document.getElementById('rs').onclick=e=>{const m=document.getElementById('msg');if(Date.now()-arm<5000){state=blank();save();m.textContent='Progress reset.';arm=0;e.target.textContent='Reset all progress'}else{arm=Date.now();e.target.textContent='Tap again to confirm';m.textContent='This erases all of Charlie\'s progress.'}}}
+
+/* ============ start ============ */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S)checkpoint()});
+(async()=>{let local=null;try{local=JSON.parse(localStorage.getItem(LS))}catch(e){}
+ if(!local){try{const b=await IDB.get('state');if(b)local=JSON.parse(b)}catch(e){}}
+ state=fix(local||blank());mode='local';if(local)save();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ home()})();
+window.__dojo={SK,SKM,ORDER,check,ansHtml,cur:()=>cur,st:()=>state};
+}
+</script>
+</body>
+</html>
