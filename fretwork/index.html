@@ -213,6 +213,9 @@ h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
 .pad .opt{min-height:54px;font-size:21px}
 .fb{position:fixed;left:0;right:0;bottom:0;z-index:25;max-width:620px;margin:0 auto;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;background:var(--bg2);box-shadow:0 -10px 30px rgba(0,0,0,.18)}
 .fb.ok{cursor:pointer}
+.fb .hold{height:3px;border-radius:2px;background:var(--good);opacity:.55;transform-origin:left;animation:hold var(--hold,5s) linear forwards}
+@keyframes hold{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.fb p.tap{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .rb.hasfb{padding-bottom:var(--fbh,220px)}
 @media (prefers-reduced-motion:no-preference){.fb{animation:up .22s ease-out}}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -235,9 +238,6 @@ h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
 .lc .fig .circ{max-width:min(400px,50dvh)}
 .lc .foot{margin-top:auto;padding-top:16px;display:flex;gap:10px}
 .lc .foot .btn{flex:1}
-.offs{border:2px dashed var(--line);border-radius:20px;padding:16px;margin-top:14px;display:flex;gap:14px;align-items:flex-start}
-.offs svg{width:34px;height:34px;flex:none;color:var(--brass)}
-.offs p{margin:0;font-size:16px;line-height:1.5}
 .seqline{display:block;font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:.02em;line-height:1.6;margin-top:6px;color:var(--ink)}
 
 /* results */
@@ -388,40 +388,33 @@ const fretFind=strs=>()=>{const s=pick(strs),o=STR[s].open,note=Math.random()<.7
 const ALLS=[0,1,2,3,4,5];
 
 /* ================= Curriculum ================= */
-const offs=(t)=>({offscreen:t});
 const MODULES=[
 {id:'m1',title:'The note circle',blurb:'All twelve notes, laid out like a clock. Follows JustinGuitar’s order.',lessons:[
  {id:'m1l1',title:'Twelve notes on a clock',sub:'What the note circle is',n:10,gens:[[G.fact,2],[G.tapNatLabeled,1]],cards:[
    {h:'Music has twelve notes',body:'Every note you play on a guitar is one of just twelve. Lay them round a clock face and you have the <b>note circle</b>.',fig:{type:'circle',labels:'all',hand:0}},
    {h:'A sits at 12 o’clock',body:'<b>Clockwise goes up</b> in pitch, anticlockwise goes down. Twelve steps round and you’re back at A, one octave higher.',fig:{type:'circle',labels:'all',path:{from:0,steps:3}}},
-   {h:'One step is one fret',body:'Each step is a <b>semitone</b>, the smallest move in Western music. On the guitar, a semitone is exactly one fret.',fig:{type:'fret',labels:'all',only:[1],frets:5}},
-   {h:'Draw it once',body:'Writing it out by hand is Justin’s first exercise, and it works.',...offs('Draw a clock face on paper and fill in all twelve notes. Then do it again from memory.')}
+   {h:'One step is one fret',body:'Each step is a <b>semitone</b>, the smallest move in Western music. On the guitar, a semitone is exactly one fret.',fig:{type:'fret',labels:'all',only:[1],frets:5}}
  ]},
  {id:'m1l2',title:'The natural notes',sub:'A to G, and the two no-gap pairs',n:14,gens:[[G.nextNat,1],[G.prevNat,1],[G.gap,1.5],[G.tapNatAnchor,1.6],[G.clockNat,1.2]],cards:[
    {h:'Seven letters',body:'<b>A B C D E F G</b> are the natural notes. They take seven of the twelve spots: A 12, B 2, C 3, D 5, E 7, F 8, G 10.',fig:{type:'circle',labels:'naturals'}},
    {h:'Two pairs with no gap',body:'Most neighbouring letters have a note between them. <b>B–C</b> and <b>E–F</b> don’t: they sit side by side. Memory line: Be Careful, Easy Friend.',fig:{type:'circle',labels:'naturals',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
-   {h:'The spacing',body:'Counting semitones from A, the naturals go <b>2, 1, 2, 2, 1, 2, 2</b>. The two 1s are B–C and E–F.',fig:{type:'circle',labels:'naturals',dimAcc:true}},
-   {h:'Say it out loud',body:'Justin’s second exercise starts here.',...offs('Say <span class="seqline">A B C D E F G</span> then backwards <span class="seqline">G F E D C B A</span> Keep going until backwards feels as easy as forwards.')}
+   {h:'The spacing',body:'Counting semitones from A, the naturals go <b>2, 1, 2, 2, 1, 2, 2</b>. The two 1s are B–C and E–F.',fig:{type:'circle',labels:'naturals',dimAcc:true}}
  ]},
  {id:'m1l3',title:'Sharps: one step up',sub:'♯ moves clockwise',n:14,gens:[[G.sharpUp,2],[G.tapSharp,1.6],[G.nameSharpAt,1.2],[G.fillUp,1.2]],cards:[
    {h:'♯ means up one',body:'A <b>sharp</b> raises a note by one semitone: one step clockwise, one fret higher. The spot after A is A♯.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:0,steps:1}}},
-   {h:'No sharp after B or E',body:'B and E have no gap above them. One step up from <b>B is C</b>. One step up from <b>E is F</b>.',fig:{type:'circle',labels:'all',style:'sharp',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
-   {h:'Say it with sharps',body:'Don’t skip B and E: they just go straight to the next letter.',...offs('Say <span class="seqline">A A♯ B C C♯ D D♯ E F F♯ G G♯</span> three times, a little faster each time.')}
+   {h:'No sharp after B or E',body:'B and E have no gap above them. One step up from <b>B is C</b>. One step up from <b>E is F</b>.',fig:{type:'circle',labels:'all',style:'sharp',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}}
  ]},
  {id:'m1l4',title:'Flats: one step down',sub:'♭ moves anticlockwise, and two names for one spot',n:14,gens:[[G.flatDown,2],[G.enh,1.6],[G.tapFlat,1.6],[G.fillDownFlat,1]],cards:[
    {h:'♭ means down one',body:'A <b>flat</b> lowers a note by one semitone: one step anticlockwise. One step down from B is B♭.',fig:{type:'circle',labels:'all',style:'flat',path:{from:2,steps:-1}}},
-   {h:'One spot, two names',body:'<b>A♯ and B♭ are the same note.</b> Each in-between spot is the letter below plus ♯, or the letter above plus ♭.',fig:{type:'circle',labels:'all',style:'both',hl:{1:'sel'}}},
-   {h:'Say it with flats',body:'Same spots, flat names.',...offs('Say <span class="seqline">A B♭ B C D♭ D E♭ E F G♭ G A♭</span> three times.')}
+   {h:'One spot, two names',body:'<b>A♯ and B♭ are the same note.</b> Each in-between spot is the letter below plus ♯, or the letter above plus ♭.',fig:{type:'circle',labels:'all',style:'both',hl:{1:'sel'}}}
  ]},
  {id:'m1l5',title:'Walking backwards',sub:'Going down the circle',n:14,gens:[[G.downOne,2],[G.tapDown,1.6],[G.fillDownFlat,1.1],[G.fillDownSharp,1]],cards:[
    {h:'Down is the hard direction',body:'Most people know the circle forwards and stumble going down. Going down, flat names usually read best: <b>B, B♭, A, A♭, G</b>.',fig:{type:'circle',labels:'all',style:'flat',path:{from:2,steps:-4}}},
-   {h:'Watch the no-gap pairs',body:'Going down, <b>C drops straight to B</b> and <b>F drops straight to E</b>.',fig:{type:'circle',labels:'all',style:'flat',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
-   {h:'Say it backwards',body:'Justin calls this the hard part. Give it a few rounds.',...offs('Say the sharps backwards <span class="seqline">G♯ G F♯ F E D♯ D C♯ C B A♯ A</span> then the flats backwards <span class="seqline">A♭ G G♭ F E E♭ D D♭ C B B♭ A</span>')}
+   {h:'Watch the no-gap pairs',body:'Going down, <b>C drops straight to B</b> and <b>F drops straight to E</b>.',fig:{type:'circle',labels:'all',style:'flat',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}}
  ]},
  {id:'m1l6',title:'Counting semitones',sub:'How far apart are two notes?',n:14,ramp:true,gens:[[G.distSmall,1],[G.distBig,1]],cards:[
    {h:'Count the steps, not the start',body:'To measure a gap, count each step you take, but <b>not the note you start on</b>. A to C: A♯ (1), B (2), C (3). Three semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:0,steps:3}}},
-   {h:'Count upward',body:'Unless told otherwise, count clockwise. <b>E up to A</b>: F, F♯, G, G♯, A. Five semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:7,steps:5}}},
-   {h:'Your jam buddy',body:'Justin does this with a partner. Here, the drills play the partner.',...offs('If someone’s around, take turns naming two notes and counting the gap out loud. Start close together, then spread out.')}
+   {h:'Count upward',body:'Unless told otherwise, count clockwise. <b>E up to A</b>: F, F♯, G, G♯, A. Five semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:7,steps:5}}}
  ]},
  {id:'m1l7',title:'Jumping around',sub:'Move any number of steps',n:14,gens:[[G.moveUp,2],[G.moveDown,1.6],[G.opposite,1],[G.tapMove,1.6]],cards:[
    {h:'Start, then move',body:'Flip it round: start on a note and move a set number of steps. <b>4 above D</b>: D♯, E, F, F♯. Answer F♯.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:5,steps:4}}},
@@ -660,8 +653,7 @@ function cardView(r){const l=r.lesson,c=l.cards[r.card],last=r.card===l.cards.le
   return`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close lesson">${I.close}</button><div class="bar"><i style="width:${(r.card+1)/(l.cards.length+1)*18}%"></i></div></div>
   <div class="rb"><div class="lc"><div class="n">${l.title}, card ${r.card+1} of ${l.cards.length}</div><h2>${c.h}</h2><div class="body">${c.body}</div>
   ${c.fig?`<div class="fig">${fig(c.fig)}</div>`:''}
-  ${c.offscreen?`<div class="offs">${I.pen}<p>${c.offscreen}</p></div>`:''}
-  <div class="foot">${r.card>0?`<button class="btn ghost" data-act="cardprev">Back</button>`:''}<button class="btn" data-act="cardnext">${last?(c.offscreen?'Done, start the drill':'Start the drill'):'Next'}</button></div></div></div>`}
+  <div class="foot">${r.card>0?`<button class="btn ghost" data-act="cardprev">Back</button>`:''}<button class="btn" data-act="cardnext">${last?'Start the drill':'Next'}</button></div></div></div>`}
 
 function drillView(r){const q=r.queue[r.i],fb=r.fb;const pct=Math.min(100,r.i/r.queue.length*100);
   let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${r.type==='lesson'?18+pct*.82:pct}%"></i></div><span class="combo" aria-label="Streak">${r.combo>=3?'×'+r.combo:''}</span></div><div class="rb${fb?' hasfb':''}">`;
@@ -678,7 +670,7 @@ function drillView(r){const q=r.queue[r.i],fb=r.fb;const pct=Math.min(100,r.i/r.
     h+=`<div class="pad${b-a+1===13?' f13':''}">${btns}</div>`}
   if(fb&&!fb.ok){let corr='';if(q.kind==='choice')corr=`Answer: <b>${q.options.find(o=>o.val===q.answer).label}</b>. `;if(q.kind==='number')corr=`Answer: <b>${q.answer}</b>. `;
     h+=`<div class="fb no" role="status"><h3>${I.x}Not quite</h3><p>${corr}${q.explain}</p>${q.reveal&&!(q.fig&&q.fig.type===q.reveal.type)?`<div class="${q.reveal.type==='circle'?'mini':'minifret'}">${fig(q.reveal)}</div>`:''}<button class="btn wide" data-act="cont">Continue</button></div>`}
-  if(fb&&fb.ok)h+=`<div class="fb ok" role="status" data-act="cont"><h3>${I.check}${pick(['Nice','Yes','Got it','Right','Spot on'])}${r.combo>=3?`, ${r.combo} in a row`:''}</h3><p>${q.explain}</p></div>`;
+  if(fb&&fb.ok)h+=`<div class="fb ok" role="status" data-act="cont"><h3>${I.check}${pick(['Nice','Yes','Got it','Right','Spot on'])}${r.combo>=3?`, ${r.combo} in a row`:''}</h3><p>${q.explain}</p><div class="hold" style="--hold:${fb.hold}ms"></div><p class="tap">Tap to move on</p></div>`;
   return h+'</div>'}
 
 function answer(val){const r=UI.run;if(!r||r.answered)return;const q=r.queue[r.i];r.answered=true;
@@ -687,8 +679,9 @@ function answer(val){const r=UI.run;if(!r||r.answered)return;const q=r.queue[r.i
   if(!isRetry){r.first++;if(ok)r.firstOk++;record(q.key,ok)}
   if(ok){r.combo++;r.maxCombo=Math.max(r.maxCombo,r.combo);r.xpGain+=isRetry?3:10+(r.combo>=3?2:0)}else{r.combo=0;
     if(!isRetry){r.queue.push(q);r.retryIdx.add(r.queue.length-1)}}
-  blip(ok);r.fb={ok,val};save();renderRun();fitFb();$('#live').textContent=ok?'Correct':'Not quite. '+q.explain.replace(/<[^>]+>/g,'');
-  if(ok)r.adv=setTimeout(next,1150);else{const fbEl=$('#run .fb');if(fbEl)fbEl.scrollIntoView({block:'end'});const b=$('#run [data-act="cont"]');if(b)b.focus({preventScroll:true})}}
+  blip(ok);r.fb={ok,val,hold:ok?holdMs(q.explain):0};save();renderRun();fitFb();$('#live').textContent=ok?'Correct':'Not quite. '+q.explain.replace(/<[^>]+>/g,'');
+  if(ok)r.adv=setTimeout(next,r.fb.hold);else{const fbEl=$('#run .fb');if(fbEl)fbEl.scrollIntoView({block:'end'});const b=$('#run [data-act="cont"]');if(b)b.focus({preventScroll:true})}}
+function holdMs(t){const n=String(t||'').replace(/<[^>]+>/g,'').length;return Math.min(8000,Math.max(4000,2000+n*55))}
 function fitFb(){const fb=$('#run .fb'),rb=$('#run .rb');if(!fb||!rb)return;rb.style.setProperty('--fbh',(fb.offsetHeight+16)+'px');rb.scrollTop=rb.scrollHeight}
 function next(){const r=UI.run;if(!r)return;clearTimeout(r.adv);r.i++;r.fb=null;r.answered=false;if(r.i>=r.queue.length)return finish();renderRun()}
 function finish(){const r=UI.run;r.phase='result';const acc=r.first?r.firstOk/r.first:0;r.acc=acc;
