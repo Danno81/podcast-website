@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fretwork</title>
+<meta name="claude:search" content="A phone-first guitar theory trainer with short lessons, tap-to-answer drills and timed games for learning the twelve-note note circle and the notes on the fretboard. Dark rosewood look with a colourful clock-face circle and a vertical fretboard. Similar to a Duolingo-style course for music theory.">
+<meta name="theme-color" content="#1F1612" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2E6CC" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fretwork">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#1F1612; --bg2:#281D18; --card:#30241E; --card2:#3B2C24; --line:#4D3A30;
+  --ink:#F3EBDD; --muted:#B4A291; --brass:#E2B35C; --brass-ink:#2A1C0E;
+  --good:#93D38D; --good-fill:#93D38D; --bad-fill:#F08E7B; --good-bg:rgba(147,211,141,.16); --bad:#F08E7B; --bad-bg:rgba(240,142,123,.16);
+  --wood1:#3E261B; --wood2:#2A1911; --fret:#CFC9BF; --str:#EDE6D8; --pearl:#EFE8DC;
+  --node:#3F3029; --node-line:#5C473B;
+  --lift:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 28px rgba(0,0,0,.28);
+  --f-display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#F2E6CC; --bg2:#EADBBA; --card:#FBF5E7; --card2:#F3E8D0; --line:#DBC7A0;
+    --ink:#2B1D16; --muted:#715C4B; --brass:#A8711A; --brass-ink:#FFF8EA;
+    --good:#2E8A44; --good-fill:#86CC86; --bad-fill:#EE9581; --good-bg:rgba(46,138,68,.12); --bad:#BF4430; --bad-bg:rgba(191,68,48,.11);
+    --node:#EDE1C8; --node-line:#CDB68C;
+    --lift:0 1px 0 rgba(255,255,255,.7) inset, 0 6px 18px rgba(90,60,25,.10);
+    color-scheme: light;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:8px}
+b{font-weight:700}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+
+#app{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 92px)}
+.top{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.pill svg{width:17px;height:17px}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.iconbtn svg{width:20px;height:20px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs .in{display:flex;max-width:620px;width:100%}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:12px;font-weight:600;color:var(--muted)}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--brass)}
+
+.hello{font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1.1;margin:4px 0 16px}
+.today{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--lift)}
+.ring{width:74px;height:74px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-weight:800;font-size:18px;line-height:1}
+.ring .v small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.today h2{font-size:20px;line-height:1.2}
+.today p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;background:var(--brass);color:var(--brass-ink);font-family:var(--f-display);font-weight:800;font-size:17px;box-shadow:0 3px 0 color-mix(in srgb,var(--brass) 55%,#000)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--brass) 55%,#000)}
+.btn.wide{width:100%}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn svg{width:18px;height:18px}
+
+.mod{margin-top:30px}
+.mod-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+.mod-h h2{font-size:22px}
+.mod-h span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mod>p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.neck{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;padding:0 14px 0 0;min-height:66px;position:relative}
+.lrow + .lrow{border-top:1px solid var(--line)}
+.lrow .board{align-self:stretch;background:linear-gradient(90deg,var(--wood2),var(--wood1) 50%,var(--wood2));display:grid;place-items:center;position:relative}
+.lrow .board::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(var(--fret),#8f8a82);opacity:.85;z-index:1}
+.lrow:last-child .board::after{display:none}
+.dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pearl) 45%,#bfb5a5);box-shadow:0 1px 2px rgba(0,0,0,.5);display:grid;place-items:center;color:#3a2a1f;font-size:12px;font-weight:800;font-family:var(--f-display);z-index:2}
+.dot svg{width:14px;height:14px}
+.lrow.locked .dot{background:#5a463b;box-shadow:none;color:#a8968a}
+.lrow.locked .t{color:var(--muted)}
+.lrow.next .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 55%,transparent),0 1px 2px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:no-preference){.lrow.next .dot{animation:pulse 1.8s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--brass) 20%,transparent),0 1px 2px rgba(0,0,0,.5)}}
+.lrow .t{font-weight:650;font-size:16px;line-height:1.25}
+.lrow .t small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:16px;height:16px;color:var(--line)}
+.stars svg.on{color:var(--brass)}
+.road{margin-top:30px}
+.road h2{font-size:22px;margin-bottom:4px}
+.road>p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.road ol{list-style:none;margin:0;padding:0;border-left:3px dotted var(--line);margin-left:12px}
+.road li{position:relative;padding:0 0 16px 22px}
+.road li::before{content:"";position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.road li b{display:block;font-family:var(--f-display);font-size:17px}
+.road li span{color:var(--muted);font-size:14px}
+.credit{margin:34px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.credit a{color:inherit}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--lift)}
+.card + .card{margin-top:14px}
+.card h2{font-size:20px}
+.card p{color:var(--muted);margin:6px 0 14px;font-size:15px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card2);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:600}
+.empty{color:var(--muted);font-size:15px}
+.game{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center}
+.game .gi{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--card2)}
+.game .gi svg{width:30px;height:30px;color:var(--brass)}
+.game h2{font-size:18px}
+.game p{margin:3px 0 0}
+.game .row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.best{font-size:14px;color:var(--muted)}
+.best b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pagetitle{font-family:var(--f-display);font-size:28px;font-weight:800;margin:4px 0 14px}
+
+/* note circle */
+.circ{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.circ .dial{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.circ .tick{stroke:var(--muted);stroke-width:2;opacity:.55;stroke-linecap:round}
+.circ .track{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:2 5}
+.circ .node circle.b{fill:var(--node);stroke:var(--node-line);stroke-width:1.5;transition:fill .2s}
+.circ .node.acc circle.b{stroke-dasharray:none}
+.circ .node text{font-family:var(--f-display);font-weight:800;fill:#24170F;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.circ .node.blank text{fill:var(--muted)}
+.circ .node.acc.lab text{fill:#FFF6EA}
+.circ.tap .node{cursor:pointer;outline:none}
+.circ .node:focus-visible circle.b{stroke:var(--brass);stroke-width:4}
+.fret .cell{outline:none}
+.fret .cell:focus-visible{fill:rgba(226,179,92,.3)}
+.circ.tap .node:hover circle.b{stroke:var(--brass);stroke-width:2.5}
+.circ .node.q circle.b{stroke:var(--brass);stroke-width:4}
+.circ .node.sel circle.b{stroke:var(--brass);stroke-width:4}
+.circ .node.good circle.b{fill:var(--good-fill)!important;stroke:var(--good)}
+.circ .node.bad circle.b{fill:var(--bad-fill)!important;stroke:var(--bad)}
+.circ .node.good text,.circ .node.bad text{fill:#1d130d!important}
+.circ .node.dim{opacity:.35}
+.circ .arc{fill:none;stroke:var(--brass);stroke-width:4;stroke-linecap:round}
+.circ .badge circle{fill:var(--brass)}
+.circ .badge text{fill:var(--brass-ink);font:800 12px var(--f-display);text-anchor:middle;dominant-baseline:central}
+.circ .hub{fill:var(--bg2);stroke:var(--line)}
+.circ .hand{transform-origin:160px 160px;transform-box:view-box}
+@media (prefers-reduced-motion:no-preference){.circ .hand{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}}
+.circ .hand line{stroke:var(--brass);stroke-width:5;stroke-linecap:round}
+.circ .hand circle{fill:var(--brass)}
+.circ .ctext{font:800 15px var(--f-display);fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .3s}
+
+/* fretboard */
+.fret{display:block;margin:0 auto;width:100%;max-width:300px;height:auto;max-height:54dvh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.fret .bd{fill:url(#wood)}
+.fret .wire{stroke:var(--fret);stroke-width:3}
+.fret .nut{fill:#E9E2D3}
+.fret .inlay{fill:var(--pearl);opacity:.9}
+.fret .str{stroke:var(--str)}
+.fret .str.hl{stroke:var(--brass)}
+.fret .str.dimmed{opacity:.45}
+.fret .fn{font:600 12px var(--f-body);fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.fret .sn{font:800 13px var(--f-display);fill:var(--muted);text-anchor:middle}
+.fret .cell{fill:transparent;cursor:pointer}
+.fret .cell:hover{fill:rgba(226,179,92,.13)}
+.fret .mk circle{stroke:#1d130d;stroke-width:1.5}
+.fret .mk text{font:800 12px var(--f-display);text-anchor:middle;dominant-baseline:central;fill:#1d130d}
+.fret .mk.q circle{fill:var(--brass);stroke:#fff;stroke-width:2.5}
+.fret .mk.good circle{fill:var(--good-fill)}
+.fret .mk.bad circle{fill:var(--bad-fill)}
+.fret .lbl text{font:800 10.5px var(--f-display);text-anchor:middle;dominant-baseline:central;fill:#1d130d}
+.fret .lbl.acc text{fill:#FFF6EA;font-size:9px}
+
+/* run overlay */
+#run{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#run[hidden]{display:none}
+.rh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;max-width:620px;width:100%;margin:0 auto}
+.bar{flex:1;height:12px;border-radius:999px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);border-radius:999px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}}
+.combo{min-width:48px;text-align:right;font-family:var(--f-display);font-weight:800;color:var(--brass);font-variant-numeric:tabular-nums}
+.timer{font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;min-width:68px;text-align:right}
+.rb{flex:1;overflow:auto;padding:6px 18px 18px;max-width:620px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.prompt{font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.3;margin:8px 0 14px;text-wrap:balance}
+.prompt b{color:var(--brass);font-weight:800}
+.prompt .blank{display:inline-block;min-width:1.6em;border-bottom:3px solid var(--brass);text-align:center;color:var(--brass)}
+.fig{display:flex;justify-content:center;margin:0 auto 14px;width:100%}
+.fig .circ{max-width:min(360px,46dvh)}
+.fig.big .circ{max-width:min(420px,60dvh)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:8px}
+.answers.one{grid-template-columns:1fr}
+.answers.five{grid-template-columns:repeat(5,1fr);gap:8px}
+.opt{min-height:58px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);font-family:var(--f-display);font-weight:800;font-size:20px;padding:8px 12px;line-height:1.2}
+.opt.txt{font-size:16.5px;font-weight:700}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.good{background:var(--good-bg);border-color:var(--good);box-shadow:0 3px 0 var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:auto;padding-top:8px}
+.pad.f13{grid-template-columns:repeat(5,1fr)}
+.pad .opt{min-height:54px;font-size:21px}
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:25;max-width:620px;margin:0 auto;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;background:var(--bg2);box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.fb.ok{cursor:pointer}
+.rb.hasfb{padding-bottom:var(--fbh,220px)}
+@media (prefers-reduced-motion:no-preference){.fb{animation:up .22s ease-out}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.fb h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.fb.ok h3{color:var(--good)}
+.fb.no h3{color:var(--bad)}
+.fb h3 svg{width:22px;height:22px}
+.fb p{margin:6px 0 12px;line-height:1.45;font-size:15.5px}
+.fb .mini{max-width:min(190px,24dvh);margin:0 auto 12px}
+.fb .minifret{max-width:220px;margin:0 auto 12px}
+.fb .minifret .fret{max-height:34dvh}
+
+/* lesson cards */
+.lc{display:flex;flex-direction:column;flex:1}
+.lc .n{color:var(--muted);font-size:14px;font-weight:600;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.lc h2{font-size:28px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.lc .body{font-size:17px;line-height:1.55;max-width:34em}
+.lc .body b{color:var(--brass)}
+.lc .fig{margin-top:14px}
+.lc .fig .circ{max-width:min(400px,50dvh)}
+.lc .foot{margin-top:auto;padding-top:16px;display:flex;gap:10px}
+.lc .foot .btn{flex:1}
+.offs{border:2px dashed var(--line);border-radius:20px;padding:16px;margin-top:14px;display:flex;gap:14px;align-items:flex-start}
+.offs svg{width:34px;height:34px;flex:none;color:var(--brass)}
+.offs p{margin:0;font-size:16px;line-height:1.5}
+.seqline{display:block;font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:.02em;line-height:1.6;margin-top:6px;color:var(--ink)}
+
+/* results */
+.res{text-align:center;display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;padding-bottom:20px}
+.res h2{font-size:30px;margin:10px 0 4px}
+.res .sub{color:var(--muted);margin:0 0 20px}
+.bigstars{display:flex;gap:10px;margin:10px 0}
+.bigstars svg{width:58px;height:58px;color:var(--line)}
+.bigstars svg.on{color:var(--brass)}
+@media (prefers-reduced-motion:no-preference){.bigstars svg.on{animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}.bigstars svg.on:nth-child(2){animation-delay:.15s}.bigstars svg.on:nth-child(3){animation-delay:.3s}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.res .stats{width:100%;max-width:380px}
+.res .acts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;margin-top:10px}
+.newbest{display:inline-block;background:var(--brass);color:var(--brass-ink);font-weight:800;border-radius:999px;padding:5px 12px;font-size:14px;margin-bottom:8px}
+
+/* reference */
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 6px;border-radius:9px;font-weight:650;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.info{margin-top:12px}
+.info h2{font-size:34px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:15px}
+.info dt{color:var(--muted)}
+.info dd{margin:0;font-weight:600}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,6,4,.55)}
+#sheet[hidden]{display:none}
+.sh{background:var(--bg2);width:100%;max-width:620px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88dvh;overflow:auto}
+.sh h2{font-size:22px;margin-bottom:12px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.srow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--brass)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sh textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:13px ui-monospace,monospace}
+.sh .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sh .acts .btn{flex:1;min-height:44px;font-size:15px}
+.danger{color:var(--bad);font-weight:700;padding:12px 0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top" id="top"></header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<div id="run" hidden></div>
+<div id="sheet" hidden></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+'use strict';
+/* ================= Music core ================= */
+const SHARP=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];
+const FLAT =['A','B♭','B','C','D♭','D','E♭','E','F','G♭','G','A♭'];
+const NAT=[0,2,3,5,7,8,10];
+const ACC=[1,4,6,9,11];
+const mod12=n=>((n%12)+12)%12;
+const isNat=i=>NAT.includes(mod12(i));
+function nm(i,style='both'){i=mod12(i);if(isNat(i))return SHARP[i];if(style==='sharp')return SHARP[i];if(style==='flat')return FLAT[i];return SHARP[i]+'/'+FLAT[i];}
+const clock=i=>{i=mod12(i);return i===0?12:i};
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const noteHue=i=>(mod12(i)*30+12)%360;
+const noteFill=i=>isNat(i)?`hsl(${noteHue(i)} 62% 66%)`:`hsl(${noteHue(i)} 38% 38%)`;
+const STR=[
+  {name:'low E',short:'E',open:7,f:82.41,num:6},
+  {name:'A',short:'A',open:0,f:110,num:5},
+  {name:'D',short:'D',open:5,f:146.83,num:4},
+  {name:'G',short:'G',open:10,f:196,num:3},
+  {name:'B',short:'B',open:2,f:246.94,num:2},
+  {name:'high E',short:'E',open:7,f:329.63,num:1}
+];
+const strLabel=s=>`the <b>${STR[s].name}</b> string`;
+const natBias=()=>Math.random()<.65?pick(NAT):rnd(12);
+const stPick=()=>Math.random()<.5?'sharp':'flat';
+function walk(start,steps,dir,style){const a=[];for(let k=1;k<=steps;k++)a.push(nm(start+k*dir,style));return a}
+function stepList(start,steps,dir,style){return walk(start,steps,dir,style).map((n,k)=>`${n} (${k+1})`).join(', ')}
+function noteOpts(c,style,n=4,pool=null){
+  c=mod12(c);
+  const cand=pool?pool.slice():[1,-1,2,-2,3,-3,5,6,-5].map(d=>mod12(c+d));
+  const ds=[...new Set(shuffle(cand))].filter(x=>x!==c).slice(0,n-1);
+  return shuffle([c,...ds]).map(i=>({label:nm(i,style),val:i}));
+}
+const letterOpts=()=>['E','A','D','G','B'].map(x=>({label:x,val:x}));
+
+/* ================= Question generators ================= */
+const FACTS=[
+  {k:'top',q:'Which note sits at 12 o’clock on the note circle?',o:['A','C','E','G'],e:'A is at the top of the circle.'},
+  {k:'cw',q:'Moving clockwise round the circle, notes go…',o:['Up in pitch','Down in pitch'],e:'Clockwise is up. Anticlockwise is down.'},
+  {k:'count',q:'How many different notes are on the circle?',o:['12','7','10','24'],e:'Twelve notes, then the circle repeats an octave higher.'},
+  {k:'step',q:'One step round the circle is the same as…',o:['One fret','Two frets','One string','One octave'],e:'One step is a semitone, which is one fret.'},
+  {k:'lap',q:'Twelve steps clockwise from A lands on…',o:['A, an octave higher','G♯','A, an octave lower','B'],e:'A full lap brings you back to A, one octave up.'},
+  {k:'acw',q:'Moving anticlockwise means…',o:['Going down in pitch','Going up in pitch'],e:'Anticlockwise is down.'}
+];
+const G={
+  fact(){const f=pick(FACTS);return{kind:'choice',key:'fact:'+f.k,prompt:f.q,options:shuffle(f.o.map(x=>({label:x,val:x}))),answer:f.o[0],explain:f.e,txt:true}},
+  tapNatLabeled(){const i=pick(NAT);return{kind:'circle',key:'tapL:'+i,prompt:`Tap <b>${nm(i)}</b>`,circle:{labels:'naturals'},answer:i,explain:`${nm(i)} lives at ${clock(i)} o’clock.`}},
+  nextNat(){const k=rnd(7),a=NAT[k],b=NAT[(k+1)%7];return{kind:'choice',key:'nn:'+a,prompt:`Going up, which natural note comes after <b>${nm(a)}</b>?`,options:noteOpts(b,'both',4,NAT),answer:b,explain:a===10?'After G the letters start again at A.':`${nm(a)}, then ${nm(b)}.`}},
+  prevNat(){const k=rnd(7),a=NAT[k],b=NAT[(k+6)%7];return{kind:'choice',key:'pn:'+a,prompt:`Going down, which natural note comes before <b>${nm(a)}</b>?`,options:noteOpts(b,'both',4,NAT),answer:b,explain:a===0?'Below A the letters wrap round to G.':`${nm(b)}, then ${nm(a)}.`}},
+  gap(){const pairs=Math.random()<.5?[[2,3],[7,8]]:[[0,2],[3,5],[5,7],[8,10],[10,0]];const p=pick(pairs);const tight=mod12(p[1]-p[0])===1;
+    return{kind:'choice',key:'gap:'+p[0],prompt:`Is there a note between <b>${nm(p[0])}</b> and <b>${nm(p[1])}</b>?`,options:[{label:'Yes, one in between',val:true},{label:'No, they’re neighbours',val:false}],answer:!tight,txt:true,
+      explain:tight?`${nm(p[0])}–${nm(p[1])} is one of the two no-gap pairs (B–C and E–F).`:`${nm(p[0]+1)} sits between them.`,reveal:{type:'circle',labels:'all',hl:{[p[0]]:'sel',[p[1]]:'sel'}}}},
+  tapNatAnchor(){const i=pick(NAT.slice(1));return{kind:'circle',key:'tapN:'+i,prompt:`Tap <b>${nm(i)}</b>`,circle:{labels:'anchor'},answer:i,explain:`${nm(i)} is at ${clock(i)} o’clock.`}},
+  clockNat(){const i=pick(NAT.slice(1));return{kind:'choice',key:'cn:'+i,prompt:'Which natural note sits here?',fig:{type:'circle',labels:'anchor',hl:{[i]:'q'}},options:noteOpts(i,'both',4,NAT),answer:i,explain:`${clock(i)} o’clock is ${nm(i)}.`,reveal:{type:'circle',labels:'naturals',hl:{[i]:'good'}}}},
+  sharpUp(){const i=pick(NAT),a=mod12(i+1);return{kind:'choice',key:'su:'+i,prompt:`What is one semitone above <b>${nm(i)}</b>?`,options:noteOpts(a,'sharp'),answer:a,
+    explain:(i===2||i===7)?`${nm(i)} has no gap above it, so one step up is ${nm(a)}.`:`One step clockwise from ${nm(i)} is ${nm(a,'sharp')}.`,reveal:{type:'circle',labels:'all',style:'sharp',path:{from:i,steps:1}}}},
+  tapSharp(){const i=pick(ACC);return{kind:'circle',key:'ts:'+i,prompt:`Tap <b>${nm(i,'sharp')}</b>`,circle:{labels:'naturals',style:'sharp'},answer:i,explain:`${nm(i,'sharp')} is one step clockwise from ${nm(i-1)}.`}},
+  nameSharpAt(){const i=pick(ACC);return{kind:'choice',key:'ns:'+i,prompt:'Name this note using a sharp',fig:{type:'circle',labels:'naturals',hl:{[i]:'q'}},options:noteOpts(i,'sharp',4,ACC),answer:i,explain:`It’s one step above ${nm(i-1)}, so ${nm(i,'sharp')}.`,reveal:{type:'circle',labels:'all',style:'sharp',hl:{[i]:'good'}}}},
+  fillUp(){const st=rnd(12),seq=[0,1,2,3,4].map(k=>mod12(st+k)),b=2+rnd(3),a=seq[b];return{kind:'choice',key:'fu:'+st+':'+b,prompt:'Fill the gap, going up: '+seq.map((x,j)=>j===b?'<span class="blank">?</span>':nm(x,'sharp')).join(', '),options:noteOpts(a,'sharp'),answer:a,explain:`${nm(seq[b-1],'sharp')} up one step is ${nm(a,'sharp')}.`}},
+  flatDown(){const i=pick(NAT),a=mod12(i-1);return{kind:'choice',key:'fd:'+i,prompt:`What is one semitone below <b>${nm(i)}</b>?`,options:noteOpts(a,'flat'),answer:a,
+    explain:(i===3||i===8)?`${nm(i)} has no gap below it, so one step down is ${nm(a)}.`:`One step anticlockwise from ${nm(i)} is ${nm(a,'flat')}.`,reveal:{type:'circle',labels:'all',style:'flat',path:{from:i,steps:-1}}}},
+  enh(){const i=pick(ACC),toFlat=Math.random()<.5;const from=toFlat?'sharp':'flat',to=toFlat?'flat':'sharp';
+    return{kind:'choice',key:'en:'+i+from,prompt:`What’s the other name for <b>${nm(i,from)}</b>?`,options:shuffle([i,...shuffle(ACC.filter(x=>x!==i)).slice(0,3)]).map(x=>({label:nm(x,to),val:x})),answer:i,explain:`${SHARP[i]} and ${FLAT[i]} share one spot: ${SHARP[i]} names it from ${nm(i-1)}, ${FLAT[i]} from ${nm(i+1)}.`,reveal:{type:'circle',labels:'all',hl:{[i]:'good'}}}},
+  tapFlat(){const i=pick(ACC);return{kind:'circle',key:'tf:'+i,prompt:`Tap <b>${nm(i,'flat')}</b>`,circle:{labels:'naturals',style:'flat'},answer:i,explain:`${nm(i,'flat')} is one step anticlockwise from ${nm(i+1)}.`}},
+  fillDownFlat(){const st=rnd(12),seq=[0,1,2,3,4].map(k=>mod12(st-k)),b=2+rnd(3),a=seq[b];return{kind:'choice',key:'fdf:'+st+':'+b,prompt:'Fill the gap, going down: '+seq.map((x,j)=>j===b?'<span class="blank">?</span>':nm(x,'flat')).join(', '),options:noteOpts(a,'flat'),answer:a,explain:`${nm(seq[b-1],'flat')} down one step is ${nm(a,'flat')}.`}},
+  fillDownSharp(){const st=rnd(12),seq=[0,1,2,3,4].map(k=>mod12(st-k)),b=2+rnd(3),a=seq[b];return{kind:'choice',key:'fds:'+st+':'+b,prompt:'Fill the gap, going down with sharps: '+seq.map((x,j)=>j===b?'<span class="blank">?</span>':nm(x,'sharp')).join(', '),options:noteOpts(a,'sharp'),answer:a,explain:`${nm(seq[b-1],'sharp')} down one step is ${nm(a,'sharp')}.`}},
+  downOne(){const i=rnd(12),a=mod12(i-1),st=stPick();return{kind:'choice',key:'d1:'+i,prompt:`What is one semitone below <b>${nm(i,st)}</b>?`,options:noteOpts(a,'flat'),answer:a,explain:`One step anticlockwise from ${nm(i,st)} is ${nm(a,'both')}.`,reveal:{type:'circle',labels:'all',style:'flat',path:{from:i,steps:-1}}}},
+  tapDown(){const i=natBias(),a=mod12(i-1),st=stPick();return{kind:'circle',key:'td:'+i,prompt:`Tap the note one semitone below <b>${nm(i,st)}</b>`,circle:{labels:'naturals',style:'flat'},answer:a,explain:`One step down from ${nm(i,st)} is ${nm(a,'both')}.`,path:{from:i,steps:-1}}},
+  distSmall(){return distQ(5)},
+  distBig(){return distQ(11,4)},
+  moveUp(){const a=natBias(),s=2+rnd(6),b=mod12(a+s),st=stPick();return{kind:'choice',key:`mu:${a}+${s}`,prompt:`What note is <b>${s}</b> semitones above <b>${nm(a,st)}</b>?`,options:noteOpts(b,'sharp'),answer:b,explain:`Count up: ${stepList(a,s,1,'sharp')}.`,reveal:{type:'circle',labels:'all',style:'sharp',path:{from:a,steps:s}}}},
+  moveDown(){const a=natBias(),s=2+rnd(5),b=mod12(a-s),st=stPick();return{kind:'choice',key:`md:${a}-${s}`,prompt:`What note is <b>${s}</b> semitones below <b>${nm(a,st)}</b>?`,options:noteOpts(b,'flat'),answer:b,explain:`Count down: ${stepList(a,s,-1,'flat')}.`,reveal:{type:'circle',labels:'all',style:'flat',path:{from:a,steps:-s}}}},
+  opposite(){const a=rnd(12),b=mod12(a+6);return{kind:'choice',key:'op:'+Math.min(a,b),prompt:`Which note is straight across the circle from <b>${nm(a,'both')}</b>?`,options:noteOpts(b,'both'),answer:b,explain:`Opposite notes are 6 semitones apart: ${nm(a,'both')} and ${nm(b,'both')}.`,reveal:{type:'circle',labels:'all',hl:{[a]:'sel',[b]:'good'}}}},
+  tapMove(){const a=pick(NAT),s=2+rnd(8),b=mod12(a+s);return{kind:'circle',key:`tm:${a}+${s}`,prompt:`Tap the note <b>${s}</b> semitones above <b>${nm(a)}</b>`,circle:{labels:'anchor',style:'sharp'},answer:b,explain:`${stepList(a,s,1,'sharp')}.`,path:{from:a,steps:s}}},
+  /* guitar */
+  openName(){const s=rnd(6);return{kind:'choice',key:'on:'+s,prompt:'Which open string is this?',fig:{type:'fret',marks:[{s,f:0,cls:'q'}],hlStr:[s]},options:letterOpts(),answer:STR[s].short,explain:`That’s the ${STR[s].name} string. Thick to thin: E A D G B E.`}},
+  tapString(){const s=rnd(6);return{kind:'fret',key:'tstr:'+s,prompt:`Tap the <b>${STR[s].name}</b> string`,fret:{tap:[0,1,2,3,4,5]},answer:v=>v.s===s,correct:[{s,f:0,text:STR[s].short}],explain:`Thick to thin: E A D G B E. The ${STR[s].name} string is string ${STR[s].num}.`}},
+  stringNum(){const s=rnd(6);return{kind:'choice',key:'sn:'+s,prompt:`Which note is string <b>${STR[s].num}</b>?`,fig:{type:'fret',frets:5,nums:true,hlStr:[s]},options:letterOpts(),answer:STR[s].short,explain:`Strings are numbered from the thinnest. String ${STR[s].num} is the ${STR[s].name} string.`}},
+  aFret(){const i=1+rnd(11),st=stPick();return{kind:'number',key:'af:'+i,prompt:`On the A string, which fret is <b>${nm(i,st)}</b>?`,range:[0,12],answer:i,explain:`${nm(i,'both')} is at ${i} o’clock, so it’s fret ${i} on the A string.`,reveal:{type:'fret',marks:[{s:1,f:i,cls:'good',text:nm(i,'sharp')}]}}},
+  aNote(){const f=1+rnd(11);return{kind:'choice',key:'an:'+f,prompt:'Name this note on the <b>A</b> string',fig:{type:'fret',marks:[{s:1,f,cls:'q'}],hlStr:[1]},options:noteOpts(f,'both'),answer:f,explain:`Fret ${f} on the A string = ${f} o’clock = ${nm(f,'both')}.`}},
+  fret12(){const s=rnd(6);return{kind:'choice',key:'f12:'+s,prompt:`What note is at the 12th fret of the <b>${STR[s].name}</b> string?`,options:letterOpts(),answer:STR[s].short,explain:'Fret 12 is a full lap of the circle: the open note again, one octave up.'}}
+};
+function distQ(maxS,minS=1){const a=natBias(),s=minS+rnd(maxS-minS+1),b=mod12(a+s),st=stPick();
+  return{kind:'number',key:`ds:${a}+${s}`,prompt:`How many semitones from <b>${nm(a,st)}</b> up to <b>${nm(b,st)}</b>?`,range:[1,11],answer:s,explain:`Don’t count the start: ${stepList(a,s,1,st)}.`,reveal:{type:'circle',labels:'all',style:st,path:{from:a,steps:s}}}}
+const fretName=strs=>()=>{const s=pick(strs),o=STR[s].open,note=Math.random()<.7?pick(NAT):rnd(12);let f=mod12(note-o);if(f===0)f=12;
+  return{kind:'choice',key:`fn:${s}:${f}`,prompt:`Name this note on ${strLabel(s)}`,fig:{type:'fret',marks:[{s,f,cls:'q'}],hlStr:[s]},options:noteOpts(note,'both'),answer:note,
+    explain:`Open ${STR[s].short}, then ${f} step${f>1?'s':''} up: ${nm(note,'both')}.`,reveal:{type:'fret',marks:[{s,f,cls:'good',text:nm(note,'sharp')}],hlStr:[s]}}};
+const fretFind=strs=>()=>{const s=pick(strs),o=STR[s].open,note=Math.random()<.7?pick(NAT):rnd(12),st=stPick(),f=mod12(note-o),frets=f===0?[0,12]:[f];
+  return{kind:'fret',key:`ff:${s}:${note}`,prompt:`Find <b>${nm(note,st)}</b> on ${strLabel(s)}`,fret:{tap:[s]},answer:v=>v.s===s&&mod12(o+v.f)===note,correct:frets.map(x=>({s,f:x,text:nm(note,st)})),
+    explain:`${nm(note,'both')} is at fret ${frets.join(' and ')} on the ${STR[s].name} string.`}};
+const ALLS=[0,1,2,3,4,5];
+
+/* ================= Curriculum ================= */
+const offs=(t)=>({offscreen:t});
+const MODULES=[
+{id:'m1',title:'The note circle',blurb:'All twelve notes, laid out like a clock. Follows JustinGuitar’s order.',lessons:[
+ {id:'m1l1',title:'Twelve notes on a clock',sub:'What the note circle is',n:10,gens:[[G.fact,2],[G.tapNatLabeled,1]],cards:[
+   {h:'Music has twelve notes',body:'Every note you play on a guitar is one of just twelve. Lay them round a clock face and you have the <b>note circle</b>.',fig:{type:'circle',labels:'all',hand:0}},
+   {h:'A sits at 12 o’clock',body:'<b>Clockwise goes up</b> in pitch, anticlockwise goes down. Twelve steps round and you’re back at A, one octave higher.',fig:{type:'circle',labels:'all',path:{from:0,steps:3}}},
+   {h:'One step is one fret',body:'Each step is a <b>semitone</b>, the smallest move in Western music. On the guitar, a semitone is exactly one fret.',fig:{type:'fret',labels:'all',only:[1],frets:5}},
+   {h:'Draw it once',body:'Writing it out by hand is Justin’s first exercise, and it works.',...offs('Draw a clock face on paper and fill in all twelve notes. Then do it again from memory.')}
+ ]},
+ {id:'m1l2',title:'The natural notes',sub:'A to G, and the two no-gap pairs',n:14,gens:[[G.nextNat,1],[G.prevNat,1],[G.gap,1.5],[G.tapNatAnchor,1.6],[G.clockNat,1.2]],cards:[
+   {h:'Seven letters',body:'<b>A B C D E F G</b> are the natural notes. They take seven of the twelve spots: A 12, B 2, C 3, D 5, E 7, F 8, G 10.',fig:{type:'circle',labels:'naturals'}},
+   {h:'Two pairs with no gap',body:'Most neighbouring letters have a note between them. <b>B–C</b> and <b>E–F</b> don’t: they sit side by side. Memory line: Be Careful, Easy Friend.',fig:{type:'circle',labels:'naturals',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
+   {h:'The spacing',body:'Counting semitones from A, the naturals go <b>2, 1, 2, 2, 1, 2, 2</b>. The two 1s are B–C and E–F.',fig:{type:'circle',labels:'naturals',dimAcc:true}},
+   {h:'Say it out loud',body:'Justin’s second exercise starts here.',...offs('Say <span class="seqline">A B C D E F G</span> then backwards <span class="seqline">G F E D C B A</span> Keep going until backwards feels as easy as forwards.')}
+ ]},
+ {id:'m1l3',title:'Sharps: one step up',sub:'♯ moves clockwise',n:14,gens:[[G.sharpUp,2],[G.tapSharp,1.6],[G.nameSharpAt,1.2],[G.fillUp,1.2]],cards:[
+   {h:'♯ means up one',body:'A <b>sharp</b> raises a note by one semitone: one step clockwise, one fret higher. The spot after A is A♯.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:0,steps:1}}},
+   {h:'No sharp after B or E',body:'B and E have no gap above them. One step up from <b>B is C</b>. One step up from <b>E is F</b>.',fig:{type:'circle',labels:'all',style:'sharp',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
+   {h:'Say it with sharps',body:'Don’t skip B and E: they just go straight to the next letter.',...offs('Say <span class="seqline">A A♯ B C C♯ D D♯ E F F♯ G G♯</span> three times, a little faster each time.')}
+ ]},
+ {id:'m1l4',title:'Flats: one step down',sub:'♭ moves anticlockwise, and two names for one spot',n:14,gens:[[G.flatDown,2],[G.enh,1.6],[G.tapFlat,1.6],[G.fillDownFlat,1]],cards:[
+   {h:'♭ means down one',body:'A <b>flat</b> lowers a note by one semitone: one step anticlockwise. One step down from B is B♭.',fig:{type:'circle',labels:'all',style:'flat',path:{from:2,steps:-1}}},
+   {h:'One spot, two names',body:'<b>A♯ and B♭ are the same note.</b> Each in-between spot is the letter below plus ♯, or the letter above plus ♭.',fig:{type:'circle',labels:'all',style:'both',hl:{1:'sel'}}},
+   {h:'Say it with flats',body:'Same spots, flat names.',...offs('Say <span class="seqline">A B♭ B C D♭ D E♭ E F G♭ G A♭</span> three times.')}
+ ]},
+ {id:'m1l5',title:'Walking backwards',sub:'Going down the circle',n:14,gens:[[G.downOne,2],[G.tapDown,1.6],[G.fillDownFlat,1.1],[G.fillDownSharp,1]],cards:[
+   {h:'Down is the hard direction',body:'Most people know the circle forwards and stumble going down. Going down, flat names usually read best: <b>B, B♭, A, A♭, G</b>.',fig:{type:'circle',labels:'all',style:'flat',path:{from:2,steps:-4}}},
+   {h:'Watch the no-gap pairs',body:'Going down, <b>C drops straight to B</b> and <b>F drops straight to E</b>.',fig:{type:'circle',labels:'all',style:'flat',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}},
+   {h:'Say it backwards',body:'Justin calls this the hard part. Give it a few rounds.',...offs('Say the sharps backwards <span class="seqline">G♯ G F♯ F E D♯ D C♯ C B A♯ A</span> then the flats backwards <span class="seqline">A♭ G G♭ F E E♭ D D♭ C B B♭ A</span>')}
+ ]},
+ {id:'m1l6',title:'Counting semitones',sub:'How far apart are two notes?',n:14,ramp:true,gens:[[G.distSmall,1],[G.distBig,1]],cards:[
+   {h:'Count the steps, not the start',body:'To measure a gap, count each step you take, but <b>not the note you start on</b>. A to C: A♯ (1), B (2), C (3). Three semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:0,steps:3}}},
+   {h:'Count upward',body:'Unless told otherwise, count clockwise. <b>E up to A</b>: F, F♯, G, G♯, A. Five semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:7,steps:5}}},
+   {h:'Your jam buddy',body:'Justin does this with a partner. Here, the drills play the partner.',...offs('If someone’s around, take turns naming two notes and counting the gap out loud. Start close together, then spread out.')}
+ ]},
+ {id:'m1l7',title:'Jumping around',sub:'Move any number of steps',n:14,gens:[[G.moveUp,2],[G.moveDown,1.6],[G.opposite,1],[G.tapMove,1.6]],cards:[
+   {h:'Start, then move',body:'Flip it round: start on a note and move a set number of steps. <b>4 above D</b>: D♯, E, F, F♯. Answer F♯.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:5,steps:4}}},
+   {h:'Opposites are 6 apart',body:'Straight across the circle is always 6 semitones: <b>A–D♯</b>, <b>C–F♯</b>, <b>B–F</b>.',fig:{type:'circle',labels:'all',hl:{3:'sel',9:'sel'}}},
+   {h:'Take the short way',body:'8 up lands on the same note as <b>4 down</b>. For big jumps, count the other way round and save time.',fig:{type:'circle',labels:'all',path:{from:0,steps:-4}}}
+ ]},
+ {id:'m1l8',title:'Circle checkpoint',sub:'Everything in this module, mixed',n:16,gens:[[G.tapNatAnchor,1],[G.gap,.6],[G.sharpUp,1],[G.flatDown,1],[G.enh,1],[G.tapSharp,.8],[G.tapFlat,.8],[G.downOne,1],[G.distSmall,1],[G.distBig,1],[G.moveUp,1],[G.moveDown,1],[G.tapMove,1]],cards:[
+   {h:'Put it together',body:'A mixed round of everything so far. <b>85%</b> earns two stars, <b>95%</b> earns three.',fig:{type:'circle',labels:'none',hand:0}}
+ ]}
+]},
+{id:'m2',title:'Notes on the guitar',blurb:'Put the circle onto the fretboard, one string at a time.',lessons:[
+ {id:'m2l1',title:'The open strings',sub:'E A D G B E',n:12,gens:[[G.openName,2],[G.tapString,2],[G.stringNum,1]],cards:[
+   {h:'E A D G B E',body:'Thickest to thinnest: <b>E, A, D, G, B, E</b>. Memory line: Eddie Ate Dynamite, Good Bye Eddie.',fig:{type:'fret',frets:4,opens:true}},
+   {h:'String numbers',body:'Strings are numbered from the thinnest. The <b>high E is string 1</b> and the <b>low E is string 6</b>.',fig:{type:'fret',frets:4,opens:true,nums:true}},
+   {h:'On the circle',body:'Each string is <b>5 semitones</b> above the last, except <b>G to B, which is 4</b>. That’s why the B string is the odd one out.',fig:{type:'circle',labels:'naturals',hl:{7:'sel',0:'sel',5:'sel',10:'sel',2:'sel'}}}
+ ]},
+ {id:'m2l2',title:'Frets are semitones',sub:'The A-string clock shortcut',n:14,gens:[[G.aFret,2],[G.aNote,2],[G.fret12,.8]],cards:[
+   {h:'One fret, one step',body:'Each fret raises the string by a semitone, so walking up a string is <b>walking clockwise</b> round the circle.',fig:{type:'fret',labels:'all',only:[1],frets:7}},
+   {h:'The A-string shortcut',body:'A sits at 12 o’clock, so <b>the clock hour is the fret number on the A string</b>. C at 3 o’clock is fret 3. G at 10 is fret 10.',fig:{type:'circle',labels:'all',hand:3}},
+   {h:'Fret 12 starts again',body:'Twelve frets is a full lap. <b>Fret 12 is the open note, an octave up.</b> The double dot marks it.',fig:{type:'fret',labels:'naturals',only:[1]}}
+ ]},
+ {id:'m2l3',title:'The low E string',sub:'Naturals on string 6',n:14,gens:[[fretName([0]),2],[fretFind([0]),2]],cards:[
+   {h:'Start from E',body:'Open is E. Count round the circle: <b>F 1, G 3, A 5, B 7, C 8, D 10</b>, E again at 12.',fig:{type:'fret',labels:'naturals',only:[0]}},
+   {h:'Use the dots',body:'The inlay dots at 3, 5, 7, 9 and 12 are landmarks. On the low E: <b>G at 3, A at 5, B at 7</b>.',fig:{type:'fret',labels:'naturals',only:[0],frets:9}}
+ ]},
+ {id:'m2l4',title:'The high E string',sub:'A free string',n:14,gens:[[fretName([5]),1.6],[fretFind([5]),1.6],[fretName([0]),.7],[fretFind([0]),.7]],cards:[
+   {h:'Same notes, two strings',body:'The high E string has <b>exactly the same notes at the same frets</b> as the low E. Learn one, get both.',fig:{type:'fret',labels:'naturals',only:[0,5]}}
+ ]},
+ {id:'m2l5',title:'The D and G strings',sub:'Strings 4 and 3',n:14,gens:[[fretName([2,3]),2],[fretFind([2,3]),2]],cards:[
+   {h:'The D string',body:'Open D. Then <b>E 2, F 3, G 5, A 7, B 9, C 10</b>.',fig:{type:'fret',labels:'naturals',only:[2]}},
+   {h:'The G string',body:'Open G. Then <b>A 2, B 4, C 5, D 7, E 9, F 10</b>.',fig:{type:'fret',labels:'naturals',only:[3]}}
+ ]},
+ {id:'m2l6',title:'The B string',sub:'String 2',n:14,gens:[[fretName([4]),2],[fretFind([4]),2],[fretName([1,2,3]),.6]],cards:[
+   {h:'Open B',body:'B–C is a no-gap pair, so <b>C is right at fret 1</b>. Then D 3, E 5, F 6, G 8, A 10.',fig:{type:'fret',labels:'naturals',only:[4]}}
+ ]},
+ {id:'m2l7',title:'Anywhere on the neck',sub:'All six strings, mixed',n:16,gens:[[fretName(ALLS),2],[fretFind(ALLS),2]],cards:[
+   {h:'Every string',body:'Find and name notes on all six strings. If you’re stuck, count from the open string or the nearest dot.',fig:{type:'fret',labels:'naturals'}}
+ ]}
+]}
+];
+const ROADMAP=[
+ {t:'Intervals',d:'Name the distance between any two notes, and see each one as a shape on the neck.'},
+ {t:'The major scale',d:'Build any major scale with the whole–half step recipe.'},
+ {t:'Chords from scales',d:'Major and minor triads, chords in a key, and 1–4–5.'},
+ {t:'Circle of fifths',d:'Keys, sharps and flats, and relative minors, from your guide.'},
+ {t:'Pentatonic and CAGED',d:'Map scale and chord shapes across the whole neck.'}
+];
+const LESSONS=MODULES.flatMap(m=>m.lessons.map(l=>(l.mod=m,l)));
+const lessonById=id=>LESSONS.find(l=>l.id===id);
+const GAMES=[
+ {id:'sprint',title:'Circle sprint',desc:'Tap all twelve notes on a blank circle as fast as you can.',unlock:'m1l4',icon:'clock',score:'time'},
+ {id:'rush',title:'Semitone rush',desc:'60 seconds of gap counting. Keep the streak going.',unlock:'m1l6',icon:'bolt',score:'points'},
+ {id:'frets',title:'Fret finder',desc:'60 seconds to find as many notes on the neck as you can.',unlock:'m2l3',icon:'guitar',score:'points'}
+];
+
+/* ================= State ================= */
+const KEY='fretwork.v1';
+const defaults=()=>({v:1,xp:0,lessons:{},items:{},days:{},best:{},settings:{sound:false,unlockAll:false}});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return defaults();const b=defaults();return{...b,...d,settings:{...b.settings,...(d.settings||{})}}}catch(e){return defaults()}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const today=(d=new Date())=>d.toLocaleDateString('en-CA');
+function streak(){let n=0;const d=new Date();if(!(S.days[today(d)]>0))d.setDate(d.getDate()-1);while(S.days[today(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+function addTime(ms){const s=Math.min(Math.round(ms/1000),1200);if(s<5)return;const k=today();S.days[k]=(S.days[k]||0)+s;save()}
+const GOAL=300;
+const done=id=>(S.lessons[id]?.stars||0)>0;
+function unlocked(l){if(S.settings.unlockAll)return true;const i=LESSONS.indexOf(l);return i===0||done(LESSONS[i-1].id)}
+const nextLesson=()=>LESSONS.find(l=>!done(l.id)&&unlocked(l));
+function record(key,ok){const it=S.items[key]||{b:0,d:0,r:0,w:0};if(ok){it.r++;it.b=Math.min(5,it.b+1)}else{it.w++;it.b=0}it.d=Date.now()+[0,1,2,4,8,16][it.b]*864e5;S.items[key]=it}
+function itemWeight(k){const it=S.items[k];if(!it)return 1.4;const due=it.d<=Date.now();return (due?2:.4)*(6-it.b)/3+(it.w>it.r?1:0)}
+function wpick(gens){const t=gens.reduce((a,g)=>a+g[1],0);let r=Math.random()*t;for(const g of gens){if((r-=g[1])<=0)return g[0]}return gens[0][0]}
+function freshQ(gens,seen){let q;for(let t=0;t<14;t++){q=wpick(gens)();if(!seen.has(q.key))break}seen.add(q.key);return q}
+function buildDrill(l){const out=[],seen=new Set();for(let k=0;k<l.n;k++){const g=l.ramp&&k<Math.ceil(l.n/2)?[l.gens[0]]:l.gens;out.push(freshQ(g,seen))}
+  return out.concat(buildMix(3,LESSONS.filter(x=>x!==l&&done(x.id)),seen))}
+function buildMix(n,ls,seen=new Set()){if(!ls.length||n<=0)return[];const gens=ls.flatMap(l=>l.gens);const cand=[];
+  for(let t=0;t<n*6;t++){const q=wpick(gens)();if(seen.has(q.key)||cand.some(c=>c.key===q.key))continue;cand.push(q)}
+  const out=[];while(out.length<n&&cand.length){const t=cand.reduce((a,q)=>a+itemWeight(q.key),0);let r=Math.random()*t,i=0;for(;i<cand.length-1;i++){if((r-=itemWeight(cand[i].key))<=0)break}out.push(cand.splice(i,1)[0]);seen.add(out[out.length-1].key)}
+  return out}
+
+/* ================= Audio ================= */
+let AC=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}
+const pluckCache={};
+function pluck(freq,vol=.5){if(!S.settings.sound)return;const c=ac();if(!c)return;const k=Math.round(freq*10);let buf=pluckCache[k];
+  if(!buf){const sr=c.sampleRate,N=Math.max(2,Math.round(sr/freq)),len=Math.floor(sr*1.8);buf=c.createBuffer(1,len,sr);const d=buf.getChannelData(0),ring=new Float32Array(N);
+    for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,last=0;for(let i=0;i<len;i++){const a=ring[p],b=ring[(p+1)%N];const v=.996*.5*(a+b);d[i]=a;ring[p]=v;p=(p+1)%N}
+    for(let i=1;i<len;i++){last=last+.5*(d[i]-last);d[i]=last}pluckCache[k]=buf}
+  const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=vol;src.connect(g).connect(c.destination);src.start()}
+const circleFreq=i=>220*Math.pow(2,mod12(i)/12);
+const fretFreq=(s,f)=>STR[s].f*Math.pow(2,f/12);
+function blip(ok){if(!S.settings.sound)return;const c=ac();if(!c)return;const t=c.currentTime;const notes=ok?[880,1318.5]:[311,233];
+  notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.08);g.gain.linearRampToValueAtTime(.12,t+i*.08+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.08+.25);o.connect(g).connect(c.destination);o.start(t+i*.08);o.stop(t+i*.08+.3)})}
+
+/* ================= Icons ================= */
+const I={
+ flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.3 2c.9 3.4-1.2 5.2-2.7 7.1C8.2 10.9 7 12.6 7 15a5 5 0 0 0 5 5.2 5 5 0 0 0 5-5.4c0-2.4-1.1-4.2-2.4-5.6-.2 1.7-1.1 2.8-2.2 3.2.9-3.4.4-7.6-1.1-10.4Z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v19M16 2.5v19M4 7h16M4 12h16M4 17h16"/><circle cx="12" cy="9.5" r="1.1" fill="currentColor"/><circle cx="12" cy="14.5" r="1.1" fill="currentColor"/></svg>',
+ practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/><path d="M12 8v4l2.5 2"/></svg>',
+ games:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>',
+ circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="3" r="1.6" fill="currentColor"/><circle cx="19.8" cy="7.5" r="1.3" fill="currentColor"/><circle cx="19.8" cy="16.5" r="1.3" fill="currentColor"/><circle cx="12" cy="21" r="1.3" fill="currentColor"/><circle cx="4.2" cy="16.5" r="1.3" fill="currentColor"/><circle cx="4.2" cy="7.5" r="1.3" fill="currentColor"/><path d="M12 12V7.5M12 12l3 2" stroke-linecap="round"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2.5h6"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>',
+ guitar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9.5l6-6M18 2.5l3.5 3.5"/><path d="M13.6 10.4c-1.1-1.1-3-.9-4 .2-.6.6-.8 1.4-1.6 1.6-1.3.3-2.8.1-4 1.3-1.8 1.8-1.4 4.8.6 6.6 1.8 2 4.8 2.4 6.6.6 1.2-1.2 1-2.7 1.3-4 .2-.8 1-1 1.6-1.6 1.1-1 1.3-2.9.2-4Z"/><circle cx="9.5" cy="14.5" r="1.3"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5c1.5-.3 3.5-1.4 5-3M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>'
+};
+const logo=`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--card)" stroke="var(--line)"/>${[...Array(12)].map((_,i)=>{const a=(i*30-90)*Math.PI/180;return`<circle cx="${16+10.5*Math.cos(a)}" cy="${16+10.5*Math.sin(a)}" r="${isNat(i)?2.3:1.5}" fill="${isNat(i)?`hsl(${noteHue(i)} 62% 66%)`:'var(--muted)'}"/>`}).join('')}<path d="M16 16V8.5" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="var(--brass)"/></svg>`;
+const starsHTML=(n,big)=>`<span class="${big?'bigstars':'stars'}" aria-label="${n} of 3 stars">${[0,1,2].map(i=>I.star.replace('<svg',`<svg class="${i<n?'on':''}"`)).join('')}</span>`;
+
+/* ================= SVG figures ================= */
+let uid=0;
+function circleSVG(o={}){
+  const {labels='all',style='both',hl={},path=null,hand=null,tap=false,dimAcc=false,center=''}=o;
+  const C=160,R=118,id='c'+(uid++);
+  const P=(i,r=R)=>{const a=(i*30-90)*Math.PI/180;return[+(C+r*Math.cos(a)).toFixed(2),+(C+r*Math.sin(a)).toFixed(2)]};
+  let s=`<svg class="circ${tap?' tap':''}" viewBox="0 0 320 320" role="${tap?'group':'img'}" aria-label="Note circle"><defs><marker id="${id}m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--brass)"/></marker></defs>`;
+  s+=`<circle class="dial" cx="160" cy="160" r="154"/>`;
+  for(let i=0;i<12;i++){const[a,b]=P(i,146),[c,d]=P(i,151);s+=`<line class="tick" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`}
+  s+=`<circle class="track" cx="160" cy="160" r="${R}"/>`;
+  const badges={};
+  if(path&&path.steps){const st=path.steps,ar=82;const[x0,y0]=P(path.from,ar),[x1,y1]=P(path.from+st,ar);
+    if(Math.abs(st)<12)s+=`<path class="arc" d="M${x0} ${y0}A${ar} ${ar} 0 ${Math.abs(st)>6?1:0} ${st>0?1:0} ${x1} ${y1}" marker-end="url(#${id}m)"/>`;
+    for(let k=1;k<=Math.abs(st);k++)badges[mod12(path.from+k*Math.sign(st))]=k}
+  if(hand!==null)s+=`<g class="hand" style="transform:rotate(${hand*30}deg)"><line x1="160" y1="160" x2="160" y2="${160-R+36}"/><circle cx="160" cy="160" r="9"/></g>`;
+  else s+=`<circle class="hub" cx="160" cy="160" r="6"/>`;
+  if(center)s+=`<text class="ctext" x="160" y="186">${center}</text>`;
+  for(let i=0;i<12;i++){const[x,y]=P(i),nat=isNat(i),r=nat?25:21;
+    const show=labels==='all'||(labels==='naturals'&&nat)||(labels==='anchor'&&i===0);
+    const cls=['node',nat?'nat':'acc',show?'lab':'blank',hl[i]||'',dimAcc&&!nat?'dim':''].join(' ');
+    s+=`<g class="${cls}" data-i="${i}"${tap?` data-act="ctap" role="button" tabindex="0" aria-label="${clock(i)} o’clock"`:''}><circle class="b" cx="${x}" cy="${y}" r="${r}"${show?` style="fill:${noteFill(i)}"`:''}/>`;
+    if(show){if(nat||style!=='both')s+=`<text x="${x}" y="${y}" font-size="${nat?20:16}">${nm(i,style)}</text>`;
+      else s+=`<text x="${x}" y="${y-7}" font-size="12">${SHARP[i]}</text><text x="${x}" y="${y+8}" font-size="12">${FLAT[i]}</text>`}
+    s+='</g>';
+    if(badges[i]){const[bx,by]=P(i,60);s+=`<g class="badge"><circle cx="${bx}" cy="${by}" r="10"/><text x="${bx}" y="${by}">${badges[i]}</text></g>`}
+  }
+  return s+'</svg>'}
+
+function fretSVG(o={}){
+  const {frets=12,labels=false,only=null,marks=[],tap=null,hlStr=[],opens=false,nums=false}=o;
+  const top=44,fh=36,H=top+frets*fh+14,W=300,VH=H+(nums?22:0);const X=s=>55+s*38;const cy=f=>f===0?top-20:top+(f-.5)*fh;
+  let s=`<svg class="fret" viewBox="0 0 ${W} ${VH}" role="${tap?'group':'img'}" aria-label="Fretboard, low E string on the left"><defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#2A1911"/><stop offset=".5" stop-color="#43291D"/><stop offset="1" stop-color="#2A1911"/></linearGradient></defs>`;
+  s+=`<rect class="bd" x="${X(0)-22}" y="${top}" width="${X(5)-X(0)+44}" height="${H-top-6}" rx="4"/>`;
+  [3,5,7,9].filter(f=>f<=frets).forEach(f=>s+=`<circle class="inlay" cx="${(X(2)+X(3))/2}" cy="${cy(f)}" r="6"/>`);
+  if(frets>=12)[X(1)+19,X(4)-19].forEach(x=>s+=`<circle class="inlay" cx="${x}" cy="${cy(12)}" r="6"/>`);
+  for(let f=1;f<=frets;f++)s+=`<line class="wire" x1="${X(0)-22}" x2="${X(5)+22}" y1="${top+f*fh}" y2="${top+f*fh}"/>`;
+  s+=`<rect class="nut" x="${X(0)-22}" y="${top-5}" width="${X(5)-X(0)+44}" height="7" rx="2"/>`;
+  [1,3,5,7,9,12].filter(f=>f<=frets).forEach(f=>s+=`<text class="fn" x="14" y="${cy(f)}">${f}</text>`);
+  const wid=[3.8,3.2,2.7,2.2,1.7,1.35];
+  for(let k=0;k<6;k++){const dim=(only&&!only.includes(k))||(tap&&!tap.includes(k)&&tap.length<6);
+    s+=`<line class="str${k<4?' wound':''}${hlStr.includes(k)?' hl':''}${dim?' dimmed':''}" x1="${X(k)}" x2="${X(k)}" y1="${top-36}" y2="${H-8}" stroke-width="${wid[k]+(hlStr.includes(k)?1.2:0)}"/>`}
+  if(nums)for(let k=0;k<6;k++)s+=`<text class="sn" x="${X(k)}" y="${H+12}">${STR[k].num}</text>`;
+  if(labels||opens){for(let k=0;k<6;k++){if(only&&!only.includes(k))continue;for(let f=0;f<=(opens?0:frets);f++){const n=mod12(STR[k].open+f);if(labels==='naturals'&&!isNat(n))continue;
+    s+=`<g class="lbl${isNat(n)?'':' acc'}"><circle cx="${X(k)}" cy="${cy(f)}" r="12.5" fill="${noteFill(n)}" stroke="#1d130d" stroke-width="1"/><text x="${X(k)}" y="${cy(f)}">${SHARP[n]}</text></g>`}}}
+  marks.forEach(m=>s+=`<g class="mk ${m.cls||''}"><circle cx="${X(m.s)}" cy="${cy(m.f)}" r="14"/>${m.text?`<text x="${X(m.s)}" y="${cy(m.f)}">${m.text}</text>`:''}</g>`);
+  if(tap)for(const k of tap)for(let f=0;f<=frets;f++){const y0=f===0?top-40:top+(f-1)*fh,h=f===0?40:fh;
+    s+=`<rect class="cell" data-act="ftap" data-s="${k}" data-f="${f}" x="${X(k)-19}" y="${y0}" width="38" height="${h}" role="button" tabindex="0" aria-label="${STR[k].name} string, ${f===0?'open':'fret '+f}"/>`}
+  return s+'</svg>'}
+function fig(f,extra={}){if(!f)return'';return f.type==='circle'?circleSVG({...f,...extra}):fretSVG({...f,...extra})}
+
+/* ================= UI shell ================= */
+const $=s=>document.querySelector(s);
+const UI={view:'learn',run:null,ref:{i:0,style:'both',fret:'naturals'}};
+function greet(){const h=new Date().getHours();return h<5?'Late practice, Dan':h<12?'Good morning, Dan':h<18?'Good afternoon, Dan':'Good evening, Dan'}
+function renderTop(){$('#top').innerHTML=`<div class="brand">${logo}<span>Fretwork</span></div><div class="sp"></div>
+  <span class="pill" title="Day streak" aria-label="${streak()} day streak" style="color:${streak()?'var(--brass)':'var(--muted)'}">${I.flame}<span style="color:var(--ink)">${streak()}</span></span>
+  <span class="pill" aria-label="${S.xp} XP"><span style="color:var(--brass)">XP</span>${S.xp}</span>
+  <button class="iconbtn" data-act="settings" aria-label="Settings">${I.gear}</button>`}
+function renderTabs(){const T=[['learn','Learn',I.learn],['practice','Practice',I.practice],['games','Games',I.games],['circle','Circle',I.circle]];
+  $('#tabs').innerHTML=T.map(([k,l,ic])=>`<button class="tab" data-act="tab" data-v="${k}" ${UI.view===k?'aria-current="page"':''}>${ic}${l}</button>`).join('')}
+function render(){renderTop();renderTabs();$('#main').innerHTML=({learn:vLearn,practice:vPractice,games:vGames,circle:vCircle})[UI.view]();}
+
+function ringHTML(){const sec=S.days[today()]||0,p=Math.min(1,sec/GOAL),c=2*Math.PI*31;
+  return`<div class="ring" aria-label="${Math.floor(sec/60)} of 5 minutes today"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--card2)" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="var(--brass)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*p} ${c}"/></svg><div class="v">${p>=1?I.check.replace('<svg','<svg style="width:28px;height:28px;color:var(--brass)"'):Math.floor(sec/60)+'<small>of 5 min</small>'}</div></div>`}
+
+function vLearn(){
+  const nx=nextLesson();const anyDone=LESSONS.some(l=>done(l.id));
+  let hero=nx?`<div><h2>Next up: ${nx.title}</h2><p>${nx.sub}. About 5 minutes.</p><button class="btn" data-act="lesson" data-id="${nx.id}">${I.play}Start lesson</button></div>`
+    :`<div><h2>Every lesson done</h2><p>Keep it fresh with today’s mix, or replay a lesson for three stars.</p><button class="btn" data-act="mix">${I.play}Start today’s mix</button></div>`;
+  let h=`<h1 class="hello">${greet()}</h1><section class="today">${ringHTML()}${hero}</section>`;
+  for(const m of MODULES){const dn=m.lessons.filter(l=>done(l.id)).length;
+    h+=`<section class="mod"><div class="mod-h"><h2>${m.title}</h2><span>${dn} of ${m.lessons.length} done</span></div><p>${m.blurb}</p><div class="neck">`;
+    m.lessons.forEach((l,i)=>{const st=S.lessons[l.id]?.stars||0,un=unlocked(l),isNext=nx&&nx.id===l.id;
+      h+=`<button class="lrow${un?'':' locked'}${isNext?' next':''}" data-act="lesson" data-id="${l.id}" ${un?'':'aria-disabled="true"'}><span class="board"><span class="dot">${un?(i+1):I.lock}</span></span><span class="t">${l.title}<small>${l.sub}</small></span>${st?starsHTML(st):''}</button>`});
+    h+='</div></section>'}
+  h+=`<section class="road"><h2>Planned next</h2><p>The usual path after note names, in order.</p><ol>${ROADMAP.map(r=>`<li><b>${r.t}</b><span>${r.d}</span></li>`).join('')}</ol></section>`;
+  h+=`<p class="credit">Module 1 follows the Note Circle lessons in JustinGuitar’s Practical Music Theory course. The full course is at <a href="https://www.justinguitar.com" target="_blank" rel="noopener">justinguitar.com</a>.</p>`;
+  return h}
+
+function vPractice(){const ls=LESSONS.filter(l=>done(l.id));const keys=Object.keys(S.items);const mastered=keys.filter(k=>S.items[k].b>=4).length;const shaky=keys.filter(k=>S.items[k].b<=1&&S.items[k].w>0).length;
+  let h=`<h1 class="pagetitle">Practice</h1><div class="card"><h2>Today’s mix</h2><p>15 questions from everything you’ve learned, weighted toward the ones you miss. About 5 minutes.</p>
+  <div class="stats"><div class="stat"><b>${keys.length}</b><span>facts seen</span></div><div class="stat"><b>${mastered}</b><span>solid</span></div><div class="stat"><b>${shaky}</b><span>shaky</span></div></div>
+  ${ls.length?`<button class="btn wide" data-act="mix">${I.play}Start today’s mix</button>`:`<p class="empty">Finish your first lesson to unlock the mix.</p>`}</div>`;
+  if(ls.length)h+=`<div class="card"><h2>Focus on one lesson</h2><p>12 questions from a single lesson.</p><div class="chips">${ls.map(l=>`<button class="chip" data-act="focus" data-id="${l.id}">${l.title}</button>`).join('')}</div></div>`;
+  h+=`<div class="card"><h2>Off the screen</h2><p>Justin’s favourite routine: about 2 minutes, three times a day. Say the circle forwards and backwards, with sharps, then flats. Short and often beats long and rare.</p></div>`;
+  return h}
+
+function vGames(){let h=`<h1 class="pagetitle">Games</h1>`;
+  for(const g of GAMES){const un=S.settings.unlockAll||done(g.unlock);const b=S.best[g.id];
+    h+=`<div class="card game"><div class="gi">${I[g.icon]}</div><div><h2>${g.title}</h2><p>${g.desc}</p></div><div class="row">
+    <span class="best">${un?(b!=null?`Best <b>${g.score==='time'?(b/1000).toFixed(1)+'s':b}</b>`:'No score yet'):`Unlocks after “${lessonById(g.unlock).title}”`}</span>
+    <button class="btn${un?'':' ghost'}" data-act="game" data-id="${g.id}" ${un?'':'disabled'}>${un?'Play':I.lock}</button></div></div>`}
+  return h}
+
+function vCircle(){const r=UI.ref,i=r.i;
+  const h=`<h1 class="pagetitle">The note circle</h1>
+  <div class="seg" role="group" aria-label="Note names">${['sharp','flat','both'].map(k=>`<button data-act="refstyle" data-v="${k}" aria-pressed="${r.style===k}">${k==='sharp'?'Sharps':k==='flat'?'Flats':'Both'}</button>`).join('')}</div>
+  <div class="fig big" id="refc">${circleSVG({labels:'all',style:r.style,hand:i,hl:{[i]:'sel'},tap:true})}</div>
+  <div class="card info" id="refinfo">${refInfo(i)}</div>
+  <h2 style="font-size:22px;margin:26px 0 10px">The neck, frets 0 to 12</h2>
+  <div class="seg" role="group" aria-label="Fretboard labels">${[['naturals','Naturals'],['all','All notes']].map(([k,l])=>`<button data-act="reffret" data-v="${k}" aria-pressed="${r.fret===k}">${l}</button>`).join('')}</div>
+  <div class="card" style="padding:12px 6px">${fretSVG({labels:r.fret,tap:ALLS,nums:false})}</div>
+  <p class="credit">Tap a note to see where it lives${S.settings.sound?' and hear it':'. Turn on sound in settings to hear notes'}.</p>`;
+  return h}
+function refInfo(i){const opp=mod12(i+6);return`<h2>${nm(i,'both')}</h2><dl><dt>Clock</dt><dd>${clock(i)} o’clock</dd><dt>A string</dt><dd>${i===0?'Open, and fret 12':'Fret '+i}</dd>
+  <dt>Low E string</dt><dd>${(()=>{const f=mod12(i-7);return f===0?'Open, and fret 12':'Fret '+f})()}</dd><dt>One step up</dt><dd>${nm(i+1,'both')}</dd><dt>One step down</dt><dd>${nm(i-1,'both')}</dd><dt>Opposite</dt><dd>${nm(opp,'both')} (6 away)</dd></dl>`}
+
+/* ================= Runs: lessons and practice ================= */
+function startLesson(id){const l=lessonById(id);if(!l||!unlocked(l))return;UI.run={type:'lesson',lesson:l,phase:'cards',card:0,start:Date.now()};showRun()}
+function startDrill(title,qs,opts={}){UI.run={type:'practice',title,phase:'drill',start:Date.now(),...opts};initDrill(qs);showRun()}
+function initDrill(qs){const r=UI.run;Object.assign(r,{phase:'drill',queue:qs,i:0,total:qs.length,first:0,firstOk:0,retryIdx:new Set(),combo:0,maxCombo:0,xpGain:0,fb:null,answered:false})}
+function showRun(){$('#run').hidden=false;document.body.style.overflow='hidden';renderRun()}
+function closeRun(){const r=UI.run;if(r){clearInterval(r.timer);if(r.phase!=='result'&&r.type!=='game'&&r.first>=3)addTime(Date.now()-r.start)}UI.run=null;$('#run').hidden=true;document.body.style.overflow='';render()}
+function renderRun(){const r=UI.run;if(!r)return;const el=$('#run');
+  if(r.type==='game')return renderGame();
+  if(r.phase==='cards')return el.innerHTML=cardView(r);
+  if(r.phase==='result')return el.innerHTML=resultView(r);
+  el.innerHTML=drillView(r)}
+
+function cardView(r){const l=r.lesson,c=l.cards[r.card],last=r.card===l.cards.length-1;
+  return`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close lesson">${I.close}</button><div class="bar"><i style="width:${(r.card+1)/(l.cards.length+1)*18}%"></i></div></div>
+  <div class="rb"><div class="lc"><div class="n">${l.title}, card ${r.card+1} of ${l.cards.length}</div><h2>${c.h}</h2><div class="body">${c.body}</div>
+  ${c.fig?`<div class="fig">${fig(c.fig)}</div>`:''}
+  ${c.offscreen?`<div class="offs">${I.pen}<p>${c.offscreen}</p></div>`:''}
+  <div class="foot">${r.card>0?`<button class="btn ghost" data-act="cardprev">Back</button>`:''}<button class="btn" data-act="cardnext">${last?(c.offscreen?'Done, start the drill':'Start the drill'):'Next'}</button></div></div></div>`}
+
+function drillView(r){const q=r.queue[r.i],fb=r.fb;const pct=Math.min(100,r.i/r.queue.length*100);
+  let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${r.type==='lesson'?18+pct*.82:pct}%"></i></div><span class="combo" aria-label="Streak">${r.combo>=3?'×'+r.combo:''}</span></div><div class="rb${fb?' hasfb':''}">`;
+  h+=`<div class="prompt">${q.prompt}</div>`;
+  if(q.kind==='circle'){const hl={};let labels=q.circle.labels,path=null;
+    if(fb){labels='all';hl[q.answer]='good';if(!fb.ok)hl[fb.val]='bad';if(q.path)path=q.path}
+    h+=`<div class="fig big">${circleSVG({labels,style:q.circle.style||'both',hl,tap:!fb,path})}</div>`}
+  else if(q.kind==='fret'){const marks=fb?[...q.correct.map(m=>({...m,cls:'good'})),...(!fb.ok?[{s:fb.val.s,f:fb.val.f,cls:'bad'}]:[])]:[];
+    h+=`<div class="fig">${fretSVG({tap:fb?null:q.fret.tap,hlStr:q.fret.tap.length<6?q.fret.tap:[],marks})}</div>`}
+  else if(q.fig){const swap=fb&&!fb.ok&&q.reveal&&q.reveal.type===q.fig.type;h+=`<div class="fig">${fig(swap?q.reveal:q.fig)}</div>`}
+  if(q.kind==='choice'){h+=`<div class="answers${q.options.length===5?' five':q.txt&&q.options.some(o=>o.label.length>14)?' one':''}">${q.options.map((o,k)=>{let c='';if(fb){if(o.val===q.answer)c=' good';else if(o.val===fb.val)c=' bad'}
+    return`<button class="opt${q.txt?' txt':''}${c}" data-act="pick" data-k="${k}" ${fb?'tabindex="-1"':''}>${o.label}</button>`}).join('')}</div>`}
+  if(q.kind==='number'){const[a,b]=q.range;let btns='';for(let n=a;n<=b;n++){let c='';if(fb){if(n===q.answer)c=' good';else if(n===fb.val)c=' bad'}btns+=`<button class="opt${c}" data-act="num" data-n="${n}">${n}</button>`}
+    h+=`<div class="pad${b-a+1===13?' f13':''}">${btns}</div>`}
+  if(fb&&!fb.ok){let corr='';if(q.kind==='choice')corr=`Answer: <b>${q.options.find(o=>o.val===q.answer).label}</b>. `;if(q.kind==='number')corr=`Answer: <b>${q.answer}</b>. `;
+    h+=`<div class="fb no" role="status"><h3>${I.x}Not quite</h3><p>${corr}${q.explain}</p>${q.reveal&&!(q.fig&&q.fig.type===q.reveal.type)?`<div class="${q.reveal.type==='circle'?'mini':'minifret'}">${fig(q.reveal)}</div>`:''}<button class="btn wide" data-act="cont">Continue</button></div>`}
+  if(fb&&fb.ok)h+=`<div class="fb ok" role="status" data-act="cont"><h3>${I.check}${pick(['Nice','Yes','Got it','Right','Spot on'])}${r.combo>=3?`, ${r.combo} in a row`:''}</h3><p>${q.explain}</p></div>`;
+  return h+'</div>'}
+
+function answer(val){const r=UI.run;if(!r||r.answered)return;const q=r.queue[r.i];r.answered=true;
+  const ok=typeof q.answer==='function'?q.answer(val):q.answer===val;
+  const isRetry=r.retryIdx.has(r.i);
+  if(!isRetry){r.first++;if(ok)r.firstOk++;record(q.key,ok)}
+  if(ok){r.combo++;r.maxCombo=Math.max(r.maxCombo,r.combo);r.xpGain+=isRetry?3:10+(r.combo>=3?2:0)}else{r.combo=0;
+    if(!isRetry){r.queue.push(q);r.retryIdx.add(r.queue.length-1)}}
+  blip(ok);r.fb={ok,val};save();renderRun();fitFb();$('#live').textContent=ok?'Correct':'Not quite. '+q.explain.replace(/<[^>]+>/g,'');
+  if(ok)r.adv=setTimeout(next,1150);else{const fbEl=$('#run .fb');if(fbEl)fbEl.scrollIntoView({block:'end'});const b=$('#run [data-act="cont"]');if(b)b.focus({preventScroll:true})}}
+function fitFb(){const fb=$('#run .fb'),rb=$('#run .rb');if(!fb||!rb)return;rb.style.setProperty('--fbh',(fb.offsetHeight+16)+'px');rb.scrollTop=rb.scrollHeight}
+function next(){const r=UI.run;if(!r)return;clearTimeout(r.adv);r.i++;r.fb=null;r.answered=false;if(r.i>=r.queue.length)return finish();renderRun()}
+function finish(){const r=UI.run;r.phase='result';const acc=r.first?r.firstOk/r.first:0;r.acc=acc;
+  r.stars=acc>=.95?3:acc>=.85?2:acc>=.7?1:0;r.xpGain+=r.type==='lesson'&&r.stars?20:0;S.xp+=r.xpGain;
+  if(r.type==='lesson'){const prev=S.lessons[r.lesson.id]||{};r.wasNew=!prev.stars&&r.stars>0;S.lessons[r.lesson.id]={stars:Math.max(prev.stars||0,r.stars),best:Math.max(prev.best||0,Math.round(acc*100)),plays:(prev.plays||0)+1}}
+  r.secs=Date.now()-r.start;addTime(r.secs);save();renderRun();if(r.stars===3)confetti()}
+function resultView(r){const pct=Math.round(r.acc*100);const l=r.lesson;let nx=null;if(r.type==='lesson'&&r.stars){const i=LESSONS.indexOf(l);nx=LESSONS[i+1]&&unlocked(LESSONS[i+1])?LESSONS[i+1]:null}
+  const L=r.type==='lesson';const title=r.stars===3?'Perfect round':r.stars===2?'Strong work':r.stars===1?(L?'Lesson passed':'Good round'):(L?'Almost there':'Round done');
+  const sub=L?(r.stars?(r.wasNew&&nx?`“${nx.title}” is open.`:'Saved to your progress.'):'Score 70% or more to pass. Missed ones come back in your mix.'):'Missed ones will come back sooner.';
+  return`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:100%"></i></div></div><div class="rb"><div class="res">
+   ${starsHTML(r.stars,true)}<h2>${title}</h2><p class="sub">${sub}</p>
+   <div class="stats"><div class="stat"><b>${pct}%</b><span>first try</span></div><div class="stat"><b>+${r.xpGain}</b><span>XP</span></div><div class="stat"><b>${r.maxCombo}</b><span>best streak</span></div></div>
+   <div class="acts">${nx?`<button class="btn wide" data-act="lesson" data-id="${nx.id}">Next lesson: ${nx.title}</button>`:''}
+   ${r.type==='lesson'?`<button class="btn wide${nx?' ghost':''}" data-act="replay">${r.stars?'Replay for more stars':'Try again'}</button>`:`<button class="btn wide" data-act="again">Another round</button>`}
+   <button class="btn wide ghost" data-act="close">Done</button></div></div></div>`}
+
+/* ================= Games ================= */
+function startGame(id){const g=GAMES.find(x=>x.id===id);UI.run={type:'game',game:g,phase:'play',start:Date.now(),score:0,combo:0,pen:0,round:0,flash:null};
+  const r=UI.run;if(id==='sprint'){r.targets=shuffle([...Array(12).keys()]).map(i=>({i,st:stPick()}))}else r.q=gameQ(r);
+  r.timer=setInterval(tick,100);showRun()}
+function gameQ(r){return r.game.id==='rush'?distQ(11):fretFind(ALLS)()}
+function tick(){const r=UI.run;if(!r||r.type!=='game'||r.phase!=='play')return;const t=$('#gtimer');const el=Date.now()-r.start;
+  if(r.game.id==='sprint'){if(t)t.textContent=((el+r.pen)/1000).toFixed(1)+'s'}else{const left=Math.max(0,60000-el);if(t)t.textContent=Math.ceil(left/1000)+'s';if(left<=0)gameOver()}}
+function renderGame(){const r=UI.run,g=r.game,el=$('#run');
+  if(r.phase==='over'){const b=S.best[g.id];el.innerHTML=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:100%"></i></div></div><div class="rb"><div class="res">
+   ${r.newBest?'<span class="newbest">New best</span>':''}<h2>${g.score==='time'?(r.final/1000).toFixed(1)+' seconds':r.score+' points'}</h2>
+   <p class="sub">${g.score==='time'?`${r.misses} miss${r.misses===1?'':'es'}, +2s each.`:`Longest streak ${r.maxCombo||0}.`} Best: ${g.score==='time'?(b/1000).toFixed(1)+'s':b}</p>
+   <div class="acts"><button class="btn wide" data-act="game" data-id="${g.id}">Play again</button><button class="btn wide ghost" data-act="close">Done</button></div></div></div>`;return}
+  let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${g.id==='sprint'?r.round/12*100:Math.min(100,(Date.now()-r.start)/600)}%"></i></div><span class="timer" id="gtimer">${g.id==='sprint'?'0.0s':'60s'}</span></div><div class="rb">`;
+  if(g.id==='sprint'){const t=r.targets[r.round];const hl={};if(r.flash)hl[r.flash.i]=r.flash.cls;for(let k=0;k<r.round;k++)hl[r.targets[k].i]='good';
+    h+=`<div class="prompt">Tap <b>${nm(t.i,t.st)}</b> <span style="color:var(--muted);font-size:17px">${r.round+1} of 12</span></div><div class="fig big" id="gfig">${circleSVG({labels:'anchor',hl,tap:true})}</div>`}
+  else{const q=r.q;h+=`<div class="prompt">${q.prompt} <span style="color:var(--muted);font-size:17px">${r.score} pts${r.combo>=3?', ×'+r.combo:''}</span></div>`;
+    if(g.id==='rush'){h+=`<div class="fig">${circleSVG({labels:r.flash?'all':'anchor',style:'both',path:r.flash?q.reveal.path:null})}</div><div class="pad">${[...Array(11)].map((_,k)=>{const n=k+1;let c='';if(r.flash){if(n===q.answer)c=' good';else if(n===r.flash.val)c=' bad'}return`<button class="opt${c}" data-act="gnum" data-n="${n}">${n}</button>`}).join('')}</div>`}
+    else{const marks=r.flash?[...q.correct.map(m=>({...m,cls:'good'})),...(r.flash.ok?[]:[{...r.flash.val,cls:'bad'}])]:[];h+=`<div class="fig">${fretSVG({tap:r.flash?null:q.fret.tap,hlStr:q.fret.tap,marks})}</div>`}}
+  el.innerHTML=h+'</div>';tick()}
+function gameTap(val){const r=UI.run,g=r.game;if(r.phase!=='play'||r.lock)return;
+  if(g.id==='sprint'){const t=r.targets[r.round];if(val===t.i){blip(true);r.round++;r.flash=null;if(r.round>=12){r.final=Date.now()-r.start+r.pen;r.misses=r.pen/2000;return gameOver()}}
+    else{blip(false);r.pen+=2000;r.flash={i:val,cls:'bad'};setTimeout(()=>{if(UI.run===r&&r.flash&&r.flash.i===val){r.flash=null;renderGame()}},450)}
+    renderGame();return}
+  const q=r.q;const ok=typeof q.answer==='function'?q.answer(val):q.answer===val;blip(ok);
+  if(ok){r.combo++;r.maxCombo=Math.max(r.maxCombo||0,r.combo);r.score+=1+(r.combo>=5?1:0);r.q=gameQ(r);renderGame()}
+  else{r.combo=0;r.flash={ok:false,val};r.lock=true;renderGame();setTimeout(()=>{if(UI.run!==r)return;r.flash=null;r.lock=false;r.q=gameQ(r);renderGame()},1100)}}
+function gameOver(){const r=UI.run,g=r.game;if(r.phase==='over')return;r.phase='over';clearInterval(r.timer);
+  if(g.id==='sprint'){const b=S.best.sprint;r.newBest=b==null||r.final<b;if(r.newBest)S.best.sprint=r.final}
+  else{const b=S.best[g.id];r.newBest=r.score>0&&(b==null||r.score>b);if(r.newBest)S.best[g.id]=r.score;S.xp+=r.score*2}
+  addTime(Date.now()-r.start);save();renderGame();if(r.newBest)confetti()}
+
+/* ================= Settings sheet ================= */
+function openSheet(html){const s=$('#sheet');s.innerHTML=`<div class="sh" role="dialog" aria-modal="true">${html}</div>`;s.hidden=false}
+function closeSheet(){$('#sheet').hidden=true;render()}
+function settingsHTML(){return`<h2>Settings</h2>
+ <div class="srow"><div><b>Sound</b><p>Plays notes when you tap. Your iPhone’s silent switch mutes it.</p></div><button class="sw" role="switch" aria-checked="${S.settings.sound}" data-act="toggle" data-k="sound" aria-label="Sound"></button></div>
+ <div class="srow"><div><b>Open all lessons</b><p>Skip ahead without finishing earlier lessons.</p></div><button class="sw" role="switch" aria-checked="${S.settings.unlockAll}" data-act="toggle" data-k="unlockAll" aria-label="Open all lessons"></button></div>
+ <div class="srow" style="display:block"><b>Move progress to another device</b><p>Progress lives on this device. Copy this code, then paste it into the same box on your other device.</p>
+ <textarea id="pcode" aria-label="Progress code"></textarea><div class="acts"><button class="btn ghost" data-act="export">Copy my code</button><button class="btn ghost" data-act="import">Load code</button></div></div>
+ <button class="danger" data-act="reset">Reset all progress</button>
+ <div class="acts"><button class="btn" data-act="closesheet">Done</button></div>`}
+
+/* ================= Confetti ================= */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#confetti'),c=cv.getContext('2d');const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;
+  const ps=[...Array(90)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*W*.018,vy:-Math.random()*H*.022-H*.006,r:(4+Math.random()*5)*devicePixelRatio,h:noteHue(rnd(12)),a:Math.random()*6}));
+  let f=0;(function step(){c.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=H*.0009;p.a+=.2;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=`hsl(${p.h} 70% 65%)`;c.fillRect(-p.r,-p.r/2,p.r*2,p.r);c.restore()});if(++f<110)requestAnimationFrame(step);else c.clearRect(0,0,W,H)})()}
+
+/* ================= Events ================= */
+const ACT={
+ tab:d=>{UI.view=d.v;render();scrollTo(0,0)},
+ settings:()=>openSheet(settingsHTML()),
+ closesheet:closeSheet,
+ toggle:(d,t)=>{S.settings[d.k]=!S.settings[d.k];save();t.setAttribute('aria-checked',S.settings[d.k]);if(d.k==='sound'&&S.settings.sound){ac();pluck(220)}},
+ export:()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=$('#pcode');ta.value=code;ta.select();(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toastBtn('export','Copied')).catch(()=>toastBtn('export','Selected, copy it'))},
+ import:()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#pcode').value.trim()))));if(!d||!d.lessons)throw 0;S={...defaults(),...d,settings:{...defaults().settings,...(d.settings||{})}};save();toastBtn('import','Loaded')}catch(e){toastBtn('import','Code not recognised')}},
+ reset:()=>{if(confirm('Reset all progress on this device? This can’t be undone.')){S=defaults();save();closeSheet()}},
+ lesson:d=>{const l=lessonById(d.id);if(!l||!unlocked(l))return;if(UI.run){clearInterval(UI.run.timer)}startLesson(d.id)},
+ cardnext:()=>{const r=UI.run;if(r.card<r.lesson.cards.length-1){r.card++;renderRun();$('#run .rb').scrollTop=0}else{initDrill(buildDrill(r.lesson));renderRun()}},
+ cardprev:()=>{const r=UI.run;if(r.card>0){r.card--;renderRun()}},
+ close:()=>closeRun(),
+ pick:d=>{const r=UI.run;if(r.fb)return;const q=r.queue[r.i];answer(q.options[+d.k].val)},
+ num:d=>{if(UI.run.fb)return;answer(+d.n)},
+ ctap:d=>{const i=+d.i;pluck(circleFreq(i));const r=UI.run;
+   if(!r){UI.ref.i=i;updateRef();return}
+   if(r.type==='game')return gameTap(i);if(r.fb)return;answer(i)},
+ ftap:d=>{const v={s:+d.s,f:+d.f};pluck(fretFreq(v.s,v.f));const r=UI.run;if(!r){UI.ref.i=mod12(STR[v.s].open+v.f);updateRef();$('#refc').scrollIntoView({behavior:'smooth',block:'center'});return}
+   if(r.type==='game')return gameTap(v);if(r.fb)return;answer(v)},
+ gnum:d=>gameTap(+d.n),
+ cont:()=>next(),
+ replay:()=>startLesson(UI.run.lesson.id),
+ again:()=>{const r=UI.run;startDrill(r.title,r.focus?buildFocus(r.focus):buildMix(15,LESSONS.filter(l=>done(l.id))),{focus:r.focus})},
+ mix:()=>{const ls=LESSONS.filter(l=>done(l.id));if(!ls.length)return;startDrill('Today’s mix',buildMix(15,ls))},
+ focus:d=>startDrill('Focus',buildFocus(d.id),{focus:d.id}),
+ game:d=>{if(UI.run)clearInterval(UI.run.timer);startGame(d.id)},
+ refstyle:d=>{UI.ref.style=d.v;render()},
+ reffret:d=>{UI.ref.fret=d.v;render()}
+};
+function buildFocus(id){const l=lessonById(id);const seen=new Set();return[...Array(12)].map(()=>freshQ(l.gens,seen))}
+function toastBtn(act,msg){const b=$(`[data-act="${act}"]`);if(!b)return;const o=b.textContent;b.textContent=msg;setTimeout(()=>{b.textContent=o},1600)}
+function updateRef(){const r=UI.ref;const c=$('#refc');if(!c)return;const hand=c.querySelector('.hand');if(hand)hand.style.transform=`rotate(${r.i*30}deg)`;
+  c.querySelectorAll('.node').forEach(n=>n.classList.toggle('sel',+n.dataset.i===r.i));$('#refinfo').innerHTML=refInfo(r.i)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.getAttribute('aria-disabled')==='true')return;const f=ACT[t.dataset.act];if(f){e.preventDefault();f(t.dataset,t,e)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-act],rect[data-act]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();else if(UI.run)closeRun()}
+  const r=UI.run;if(r&&r.type!=='game'&&r.phase==='drill'&&!r.fb){const q=r.queue[r.i];if(q.kind==='choice'&&/^[1-4]$/.test(e.key)&&q.options[+e.key-1])answer(q.options[+e.key-1].val)}
+  if(r&&r.fb&&!r.fb.ok&&e.key==='Enter'&&!e.target.matches('button'))next()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+render();
+</script>
+</body>
+</html>
