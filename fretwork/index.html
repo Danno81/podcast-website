@@ -533,7 +533,7 @@ const starsHTML=(n,big)=>`<span class="${big?'bigstars':'stars'}" aria-label="${
 /* ================= SVG figures ================= */
 let uid=0;
 function circleSVG(o={}){
-  const {labels='all',style='both',hl={},path=null,hand=null,tap=false,dimAcc=false,center=''}=o;
+  const {labels='all',style='both',hl={},path=null,hand=null,tap=false,dimAcc=false,center='',named={}}=o;
   const C=160,R=118,id='c'+(uid++);
   const P=(i,r=R)=>{const a=(i*30-90)*Math.PI/180;return[+(C+r*Math.cos(a)).toFixed(2),+(C+r*Math.sin(a)).toFixed(2)]};
   let s=`<svg class="circ${tap?' tap':''}" viewBox="0 0 320 320" role="${tap?'group':'img'}" aria-label="Note circle"><defs><marker id="${id}m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--brass)"/></marker></defs>`;
@@ -548,10 +548,10 @@ function circleSVG(o={}){
   else s+=`<circle class="hub" cx="160" cy="160" r="6"/>`;
   if(center)s+=`<text class="ctext" x="160" y="186">${center}</text>`;
   for(let i=0;i<12;i++){const[x,y]=P(i),nat=isNat(i),r=nat?25:21;
-    const show=labels==='all'||(labels==='naturals'&&nat)||(labels==='anchor'&&i===0);
+    const show=labels==='all'||(labels==='naturals'&&nat)||(labels==='anchor'&&i===0)||i in named,st=named[i]||style;
     const cls=['node',nat?'nat':'acc',show?'lab':'blank',hl[i]||'',dimAcc&&!nat?'dim':''].join(' ');
     s+=`<g class="${cls}" data-i="${i}"${tap?` data-act="ctap" role="button" tabindex="0" aria-label="${clock(i)} o’clock"`:''}><circle class="b" cx="${x}" cy="${y}" r="${r}"${show?` style="fill:${noteFill(i)}"`:''}/>`;
-    if(show){if(nat||style!=='both')s+=`<text x="${x}" y="${y}" font-size="${nat?20:16}">${nm(i,style)}</text>`;
+    if(show){if(nat||st!=='both')s+=`<text x="${x}" y="${y}" font-size="${nat?20:16}">${nm(i,st)}</text>`;
       else s+=`<text x="${x}" y="${y-7}" font-size="12">${SHARP[i]}</text><text x="${x}" y="${y+8}" font-size="12">${FLAT[i]}</text>`}
     s+='</g>';
     if(badges[i]){const[bx,by]=P(i,60);s+=`<g class="badge"><circle cx="${bx}" cy="${by}" r="10"/><text x="${bx}" y="${by}">${badges[i]}</text></g>`}
@@ -711,8 +711,8 @@ function renderGame(){const r=UI.run,g=r.game,el=$('#run');
    <p class="sub">${g.score==='time'?`${r.misses} miss${r.misses===1?'':'es'}, +2s each.`:`Longest streak ${r.maxCombo||0}.`} Best: ${g.score==='time'?(b/1000).toFixed(1)+'s':b}</p>
    <div class="acts"><button class="btn wide" data-act="game" data-id="${g.id}">Play again</button><button class="btn wide ghost" data-act="close">Done</button></div></div></div>`;return}
   let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${g.id==='sprint'?r.round/12*100:Math.min(100,(Date.now()-r.start)/600)}%"></i></div><span class="timer" id="gtimer">${g.id==='sprint'?'0.0s':'60s'}</span></div><div class="rb">`;
-  if(g.id==='sprint'){const t=r.targets[r.round];const hl={};if(r.flash)hl[r.flash.i]=r.flash.cls;for(let k=0;k<r.round;k++)hl[r.targets[k].i]='good';
-    h+=`<div class="prompt">Tap <b>${nm(t.i,t.st)}</b> <span style="color:var(--muted);font-size:17px">${r.round+1} of 12</span></div><div class="fig big" id="gfig">${circleSVG({labels:'anchor',hl,tap:true})}</div>`}
+  if(g.id==='sprint'){const t=r.targets[r.round];const hl={},named={};if(r.flash)hl[r.flash.i]=r.flash.cls;for(let k=0;k<r.round;k++){const d=r.targets[k];hl[d.i]='good';named[d.i]=d.st}
+    h+=`<div class="prompt">Tap <b>${nm(t.i,t.st)}</b> <span style="color:var(--muted);font-size:17px">${r.round+1} of 12</span></div><div class="fig big" id="gfig">${circleSVG({labels:'anchor',hl,named,tap:true})}</div>`}
   else{const q=r.q;h+=`<div class="prompt">${q.prompt} <span style="color:var(--muted);font-size:17px">${r.score} pts${r.combo>=3?', ×'+r.combo:''}</span></div>`;
     if(g.id==='rush'){h+=`<div class="fig">${circleSVG({labels:r.flash?'all':'anchor',style:'both',path:r.flash?q.reveal.path:null})}</div><div class="pad">${[...Array(11)].map((_,k)=>{const n=k+1;let c='';if(r.flash){if(n===q.answer)c=' good';else if(n===r.flash.val)c=' bad'}return`<button class="opt${c}" data-act="gnum" data-n="${n}">${n}</button>`}).join('')}</div>`}
     else{const marks=r.flash?[...q.correct.map(m=>({...m,cls:'good'})),...(r.flash.ok?[]:[{...r.flash.val,cls:'bad'}])]:[];h+=`<div class="fig">${fretSVG({tap:r.flash?null:q.fret.tap,hlStr:q.fret.tap,marks})}</div>`}}
