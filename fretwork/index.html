@@ -363,6 +363,18 @@ const G={
   fillDownSharp(){const st=rnd(12),seq=[0,1,2,3,4].map(k=>mod12(st-k)),b=2+rnd(3),a=seq[b];return{kind:'choice',key:'fds:'+st+':'+b,prompt:'Fill the gap, going down with sharps: '+seq.map((x,j)=>j===b?'<span class="blank">?</span>':nm(x,'sharp')).join(', '),options:noteOpts(a,'sharp'),answer:a,explain:`${nm(seq[b-1],'sharp')} down one step is ${nm(a,'sharp')}.`}},
   downOne(){const i=rnd(12),a=mod12(i-1),st=stPick();return{kind:'choice',key:'d1:'+i,prompt:`What is one semitone below <b>${nm(i,st)}</b>?`,options:noteOpts(a,'flat'),answer:a,explain:`One step anticlockwise from ${nm(i,st)} is ${nm(a,'both')}.`,reveal:{type:'circle',labels:'all',style:'flat',path:{from:i,steps:-1}}}},
   tapDown(){const i=natBias(),a=mod12(i-1),st=stPick();return{kind:'circle',key:'td:'+i,prompt:`Tap the note one semitone below <b>${nm(i,st)}</b>`,circle:{labels:'naturals',style:'flat'},answer:a,explain:`One step down from ${nm(i,st)} is ${nm(a,'both')}.`,path:{from:i,steps:-1}}},
+  /* four corners: A, C, D♯/E♭, F♯/G♭ sit at 12, 3, 6, 9; every other note is one step from a corner */
+  tapCorner(){const i=pick([3,6,9]);return{kind:'circle',key:'tc:'+i,prompt:`Tap <b>${nm(i,'both')}</b>`,circle:{labels:'anchor'},answer:i,explain:nearCorner(i)}},
+  nameCorner(){const i=pick([3,6,9]);return{kind:'choice',key:'nc:'+i,prompt:'Which corner is this?',fig:{type:'circle',labels:'anchor',hl:{[i]:'q'}},options:noteOpts(i,'both',4,[0,3,6,9]),answer:i,explain:nearCorner(i),reveal:{type:'circle',labels:'corners',hl:{[i]:'good'}}}},
+  tapNear(){const i=pick([1,2,4,5,7,8,10,11]);return{kind:'circle',key:'tnr:'+i,prompt:`Tap <b>${nm(i,stPick())}</b>`,circle:{labels:'corners'},answer:i,explain:nearCorner(i)}},
+  nameNear(){const i=pick([1,2,4,5,7,8,10,11]);return{kind:'choice',key:'nnr:'+i,prompt:'Which note sits here?',fig:{type:'circle',labels:'corners',hl:{[i]:'q'}},options:noteOpts(i,'both'),answer:i,explain:nearCorner(i),reveal:{type:'circle',labels:'all',hl:{[i]:'good'}}}},
+  clockOf(){const i=1+rnd(11),st=stPick();return{kind:'number',key:'co:'+i,prompt:`What o’clock is <b>${nm(i,st)}</b>?`,range:[1,12],answer:i,explain:nearCorner(i),reveal:{type:'circle',labels:'all',hl:{[i]:'good'}}}},
+  tapBlank(){const i=1+rnd(11);return{kind:'circle',key:'tb:'+i,prompt:`Tap <b>${nm(i,stPick())}</b>`,circle:{labels:'anchor'},answer:i,explain:nearCorner(i)}},
+  /* short hops: the same question as distQ, with the picture fading out */
+  hopAll(){return hopQ('all',4)},
+  hopNat(){return hopQ('naturals',5)},
+  hopCorner(){return hopQ('corners',5)},
+  hopNone(){return hopQ(null,4)},
   distSmall(){return distQ(5)},
   distBig(){return distQ(11,4)},
   moveUp(){const a=natBias(),s=2+rnd(6),b=mod12(a+s),st=stPick();return{kind:'choice',key:`mu:${a}+${s}`,prompt:`What note is <b>${s}</b> semitones above <b>${nm(a,st)}</b>?`,options:noteOpts(b,'sharp'),answer:b,explain:`Count up: ${stepList(a,s,1,'sharp')}.`,reveal:{type:'circle',labels:'all',style:'sharp',path:{from:a,steps:s}}}},
@@ -377,6 +389,11 @@ const G={
   aNote(){const f=1+rnd(11);return{kind:'choice',key:'an:'+f,prompt:'Name this note on the <b>A</b> string',fig:{type:'fret',marks:[{s:1,f,cls:'q'}],hlStr:[1]},options:noteOpts(f,'both'),answer:f,explain:`Fret ${f} on the A string = ${f} o’clock = ${nm(f,'both')}.`}},
   fret12(){const s=rnd(6);return{kind:'choice',key:'f12:'+s,prompt:`What note is at the 12th fret of the <b>${STR[s].name}</b> string?`,options:letterOpts(),answer:STR[s].short,explain:'Fret 12 is a full lap of the circle: the open note again, one octave up.'}}
 };
+function nearCorner(i){const m=i%3,at=`${nm(i,'both')} is at ${clock(i)} o’clock`;return m===0?`${at}, one of the four corners.`:m===1?`${at}, one step up from ${nm(i-1,'both')}.`:`${at}, one step down from ${nm(i+1,'both')}.`}
+function hopQ(labels,maxS){const a=pick(NAT),s=1+rnd(maxS),b=mod12(a+s),st=stPick(),ca=clock(a),cb=clock(b);
+  const q={kind:'number',key:`hp${labels?labels[0]:'x'}:${a}+${s}`,prompt:`How many semitones from <b>${nm(a,st)}</b> up to <b>${nm(b,st)}</b>?`,range:[1,6],answer:s,
+    explain:`${stepList(a,s,1,st)}. Clock check: ${cb>ca?`${cb} − ${ca}`:`${cb} + 12 − ${ca}`} = ${s}.`,reveal:{type:'circle',labels:'all',style:st,path:{from:a,steps:s}}};
+  if(labels)q.fig={type:'circle',labels,style:labels==='corners'?'both':st,hl:labels==='all'?{[a]:'sel',[b]:'sel'}:{}};return q}
 function distQ(maxS,minS=1){const a=natBias(),s=minS+rnd(maxS-minS+1),b=mod12(a+s),st=stPick();
   return{kind:'number',key:`ds:${a}+${s}`,prompt:`How many semitones from <b>${nm(a,st)}</b> up to <b>${nm(b,st)}</b>?`,range:[1,11],answer:s,explain:`Don’t count the start: ${stepList(a,s,1,st)}.`,reveal:{type:'circle',labels:'all',style:st,path:{from:a,steps:s}}}}
 const fretName=strs=>()=>{const s=pick(strs),o=STR[s].open,note=Math.random()<.7?pick(NAT):rnd(12);let f=mod12(note-o);if(f===0)f=12;
@@ -411,6 +428,20 @@ const MODULES=[
  {id:'m1l5',title:'Walking backwards',sub:'Going down the circle',n:14,gens:[[G.downOne,2],[G.tapDown,1.6],[G.fillDownFlat,1.1],[G.fillDownSharp,1]],cards:[
    {h:'Down is the hard direction',body:'Most people know the circle forwards and stumble going down. Going down, flat names usually read best: <b>B, B♭, A, A♭, G</b>.',fig:{type:'circle',labels:'all',style:'flat',path:{from:2,steps:-4}}},
    {h:'Watch the no-gap pairs',body:'Going down, <b>C drops straight to B</b> and <b>F drops straight to E</b>.',fig:{type:'circle',labels:'all',style:'flat',hl:{2:'sel',3:'sel',7:'sel',8:'sel'}}}
+ ]},
+ {id:'m1l5a',title:'Four corners',sub:'Find any note without labels',n:16,
+  stages:[[[G.tapCorner,1],[G.nameCorner,1]],[[G.tapNear,1]],[[G.nameNear,1],[G.clockOf,1]],[[G.tapBlank,1]]],
+  gens:[[G.tapNear,1],[G.nameNear,1],[G.clockOf,1],[G.tapBlank,1.5]],cards:[
+   {h:'Learn four, get twelve',body:'You don’t need to hold all twelve notes in your head. Hold the four corners: <b>A at 12, C at 3, D♯/E♭ at 6, F♯/G♭ at 9</b>.',fig:{type:'circle',labels:'corners'}},
+   {h:'The rest are one step away',body:'Every other note touches a corner. <b>B</b> is one step down from C. <b>C♯</b> is one step up from C. <b>G</b> is one step up from F♯.',fig:{type:'circle',labels:'all',hl:{0:'sel',3:'sel',6:'sel',9:'sel'}}},
+   {h:'The labels will fade',body:'You’ll start with the corners showing, and finish with only A. If you get lost, go to the nearest corner and take one step.',fig:{type:'circle',labels:'anchor'}}
+ ]},
+ {id:'m1l5b',title:'Short hops',sub:'Count small gaps while the circle fades',n:16,
+  stages:[[[G.hopAll,1]],[[G.hopNat,1]],[[G.hopCorner,1]],[[G.hopNone,1]]],
+  gens:[[G.hopNat,1],[G.hopCorner,1.5],[G.hopNone,1.5]],cards:[
+   {h:'Count the hops',body:'Start on the first note and count each hop clockwise. The start is <b>zero, not one</b>. C to E: C♯ (1), D (2), D♯ (3), E (4).',fig:{type:'circle',labels:'all',style:'sharp',path:{from:3,steps:4}}},
+   {h:'Check it with the clock',body:'Subtract the clock numbers. C is at 3 and E is at 7, so <b>7 − 3 = 4</b>. If the second number is smaller, add 12 to it. G (10) to B (2): <b>14 − 10 = 4</b>.',fig:{type:'circle',labels:'naturals',path:{from:10,steps:4}}},
+   {h:'The circle fades as you go',body:'First every note shows, then the naturals, then the corners. The last few have no picture, just like the next lesson.',fig:{type:'circle',labels:'corners'}}
  ]},
  {id:'m1l6',title:'Counting semitones',sub:'How far apart are two notes?',n:14,ramp:true,gens:[[G.distSmall,1],[G.distBig,1]],cards:[
    {h:'Count the steps, not the start',body:'To measure a gap, count each step you take, but <b>not the note you start on</b>. A to C: A♯ (1), B (2), C (3). Three semitones.',fig:{type:'circle',labels:'all',style:'sharp',path:{from:0,steps:3}}},
@@ -465,7 +496,8 @@ const ROADMAP=[
 const LESSONS=MODULES.flatMap(m=>m.lessons.map(l=>(l.mod=m,l)));
 const lessonById=id=>LESSONS.find(l=>l.id===id);
 const GAMES=[
- {id:'sprint',title:'Circle sprint',desc:'Tap all twelve notes on a blank circle as fast as you can.',unlock:'m1l4',icon:'clock',score:'time'},
+ {id:'sprintnat',title:'Natural sprint',desc:'Tap the seven natural notes, A to G. Sharps and flats stay blank and are never asked.',unlock:'m1l2',icon:'clock',score:'time',notes:NAT},
+ {id:'sprint',title:'Circle sprint',desc:'Tap all twelve notes on a blank circle as fast as you can.',unlock:'m1l4',icon:'clock',score:'time',notes:[...Array(12).keys()]},
  {id:'rush',title:'Semitone rush',desc:'60 seconds of gap counting. Keep the streak going.',unlock:'m1l6',icon:'bolt',score:'points'},
  {id:'frets',title:'Fret finder',desc:'60 seconds to find as many notes on the neck as you can.',unlock:'m2l3',icon:'guitar',score:'points'}
 ];
@@ -481,13 +513,13 @@ function streak(){let n=0;const d=new Date();if(!(S.days[today(d)]>0))d.setDate(
 function addTime(ms){const s=Math.min(Math.round(ms/1000),1200);if(s<5)return;const k=today();S.days[k]=(S.days[k]||0)+s;save()}
 const GOAL=300;
 const done=id=>(S.lessons[id]?.stars||0)>0;
-function unlocked(l){if(S.settings.unlockAll)return true;const i=LESSONS.indexOf(l);return i===0||done(LESSONS[i-1].id)}
+function unlocked(l){if(S.settings.unlockAll||S.lessons[l.id])return true;const i=LESSONS.indexOf(l);return i===0||done(LESSONS[i-1].id)}
 const nextLesson=()=>LESSONS.find(l=>!done(l.id)&&unlocked(l));
 function record(key,ok){const it=S.items[key]||{b:0,d:0,r:0,w:0};if(ok){it.r++;it.b=Math.min(5,it.b+1)}else{it.w++;it.b=0}it.d=Date.now()+[0,1,2,4,8,16][it.b]*864e5;S.items[key]=it}
 function itemWeight(k){const it=S.items[k];if(!it)return 1.4;const due=it.d<=Date.now();return (due?2:.4)*(6-it.b)/3+(it.w>it.r?1:0)}
 function wpick(gens){const t=gens.reduce((a,g)=>a+g[1],0);let r=Math.random()*t;for(const g of gens){if((r-=g[1])<=0)return g[0]}return gens[0][0]}
 function freshQ(gens,seen){let q;for(let t=0;t<14;t++){q=wpick(gens)();if(!seen.has(q.key))break}seen.add(q.key);return q}
-function buildDrill(l){const out=[],seen=new Set();for(let k=0;k<l.n;k++){const g=l.ramp&&k<Math.ceil(l.n/2)?[l.gens[0]]:l.gens;out.push(freshQ(g,seen))}
+function buildDrill(l){const out=[],seen=new Set();for(let k=0;k<l.n;k++){const g=l.stages?l.stages[Math.floor(k*l.stages.length/l.n)]:l.ramp&&k<Math.ceil(l.n/2)?[l.gens[0]]:l.gens;out.push(freshQ(g,seen))}
   return out.concat(buildMix(3,LESSONS.filter(x=>x!==l&&done(x.id)),seen))}
 function buildMix(n,ls,seen=new Set()){if(!ls.length||n<=0)return[];const gens=ls.flatMap(l=>l.gens);const cand=[];
   for(let t=0;t<n*6;t++){const q=wpick(gens)();if(seen.has(q.key)||cand.some(c=>c.key===q.key))continue;cand.push(q)}
@@ -548,7 +580,7 @@ function circleSVG(o={}){
   else s+=`<circle class="hub" cx="160" cy="160" r="6"/>`;
   if(center)s+=`<text class="ctext" x="160" y="186">${center}</text>`;
   for(let i=0;i<12;i++){const[x,y]=P(i),nat=isNat(i),r=nat?25:21;
-    const show=labels==='all'||(labels==='naturals'&&nat)||(labels==='anchor'&&i===0)||i in named,st=named[i]||style;
+    const show=labels==='all'||(labels==='naturals'&&nat)||(labels==='anchor'&&i===0)||(labels==='corners'&&i%3===0)||i in named,st=named[i]||style;
     const cls=['node',nat?'nat':'acc',show?'lab':'blank',hl[i]||'',dimAcc&&!nat?'dim':''].join(' ');
     s+=`<g class="${cls}" data-i="${i}"${tap?` data-act="ctap" role="button" tabindex="0" aria-label="${clock(i)} o’clock"`:''}><circle class="b" cx="${x}" cy="${y}" r="${r}"${show?` style="fill:${noteFill(i)}"`:''}/>`;
     if(show){if(nat||st!=='both')s+=`<text x="${x}" y="${y}" font-size="${nat?20:16}">${nm(i,st)}</text>`;
@@ -700,32 +732,32 @@ function resultView(r){const pct=Math.round(r.acc*100);const l=r.lesson;let nx=n
 
 /* ================= Games ================= */
 function startGame(id){const g=GAMES.find(x=>x.id===id);UI.run={type:'game',game:g,phase:'play',start:Date.now(),score:0,combo:0,pen:0,round:0,flash:null};
-  const r=UI.run;if(id==='sprint'){r.targets=shuffle([...Array(12).keys()]).map(i=>({i,st:stPick()}))}else r.q=gameQ(r);
+  const r=UI.run;if(g.notes){r.targets=shuffle([...g.notes]).map(i=>({i,st:stPick()}))}else r.q=gameQ(r);
   r.timer=setInterval(tick,100);showRun()}
 function gameQ(r){return r.game.id==='rush'?distQ(11):fretFind(ALLS)()}
 function tick(){const r=UI.run;if(!r||r.type!=='game'||r.phase!=='play')return;const t=$('#gtimer');const el=Date.now()-r.start;
-  if(r.game.id==='sprint'){if(t)t.textContent=((el+r.pen)/1000).toFixed(1)+'s'}else{const left=Math.max(0,60000-el);if(t)t.textContent=Math.ceil(left/1000)+'s';if(left<=0)gameOver()}}
+  if(r.game.notes){if(t)t.textContent=((el+r.pen)/1000).toFixed(1)+'s'}else{const left=Math.max(0,60000-el);if(t)t.textContent=Math.ceil(left/1000)+'s';if(left<=0)gameOver()}}
 function renderGame(){const r=UI.run,g=r.game,el=$('#run');
   if(r.phase==='over'){const b=S.best[g.id];el.innerHTML=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:100%"></i></div></div><div class="rb"><div class="res">
    ${r.newBest?'<span class="newbest">New best</span>':''}<h2>${g.score==='time'?(r.final/1000).toFixed(1)+' seconds':r.score+' points'}</h2>
    <p class="sub">${g.score==='time'?`${r.misses} miss${r.misses===1?'':'es'}, +2s each.`:`Longest streak ${r.maxCombo||0}.`} Best: ${g.score==='time'?(b/1000).toFixed(1)+'s':b}</p>
    <div class="acts"><button class="btn wide" data-act="game" data-id="${g.id}">Play again</button><button class="btn wide ghost" data-act="close">Done</button></div></div></div>`;return}
-  let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${g.id==='sprint'?r.round/12*100:Math.min(100,(Date.now()-r.start)/600)}%"></i></div><span class="timer" id="gtimer">${g.id==='sprint'?'0.0s':'60s'}</span></div><div class="rb">`;
-  if(g.id==='sprint'){const t=r.targets[r.round];const hl={},named={};if(r.flash)hl[r.flash.i]=r.flash.cls;for(let k=0;k<r.round;k++){const d=r.targets[k];hl[d.i]='good';named[d.i]=d.st}
-    h+=`<div class="prompt">Tap <b>${nm(t.i,t.st)}</b> <span style="color:var(--muted);font-size:17px">${r.round+1} of 12</span></div><div class="fig big" id="gfig">${circleSVG({labels:'anchor',hl,named,tap:true})}</div>`}
+  let h=`<div class="rh"><button class="iconbtn" data-act="close" aria-label="Close">${I.close}</button><div class="bar"><i style="width:${g.notes?r.round/r.targets.length*100:Math.min(100,(Date.now()-r.start)/600)}%"></i></div><span class="timer" id="gtimer">${g.notes?'0.0s':'60s'}</span></div><div class="rb">`;
+  if(g.notes){const t=r.targets[r.round];const hl={},named={};if(r.flash)hl[r.flash.i]=r.flash.cls;for(let k=0;k<r.round;k++){const d=r.targets[k];hl[d.i]='good';named[d.i]=d.st}
+    h+=`<div class="prompt">Tap <b>${nm(t.i,t.st)}</b> <span style="color:var(--muted);font-size:17px">${r.round+1} of ${r.targets.length}</span></div><div class="fig big" id="gfig">${circleSVG({labels:'anchor',hl,named,tap:true})}</div>`}
   else{const q=r.q;h+=`<div class="prompt">${q.prompt} <span style="color:var(--muted);font-size:17px">${r.score} pts${r.combo>=3?', ×'+r.combo:''}</span></div>`;
     if(g.id==='rush'){h+=`<div class="fig">${circleSVG({labels:r.flash?'all':'anchor',style:'both',path:r.flash?q.reveal.path:null})}</div><div class="pad">${[...Array(11)].map((_,k)=>{const n=k+1;let c='';if(r.flash){if(n===q.answer)c=' good';else if(n===r.flash.val)c=' bad'}return`<button class="opt${c}" data-act="gnum" data-n="${n}">${n}</button>`}).join('')}</div>`}
     else{const marks=r.flash?[...q.correct.map(m=>({...m,cls:'good'})),...(r.flash.ok?[]:[{...r.flash.val,cls:'bad'}])]:[];h+=`<div class="fig">${fretSVG({tap:r.flash?null:q.fret.tap,hlStr:q.fret.tap,marks})}</div>`}}
   el.innerHTML=h+'</div>';tick()}
 function gameTap(val){const r=UI.run,g=r.game;if(r.phase!=='play'||r.lock)return;
-  if(g.id==='sprint'){const t=r.targets[r.round];if(val===t.i){blip(true);r.round++;r.flash=null;if(r.round>=12){r.final=Date.now()-r.start+r.pen;r.misses=r.pen/2000;return gameOver()}}
+  if(g.notes){const t=r.targets[r.round];if(val===t.i){blip(true);r.round++;r.flash=null;if(r.round>=r.targets.length){r.final=Date.now()-r.start+r.pen;r.misses=r.pen/2000;return gameOver()}}
     else{blip(false);r.pen+=2000;r.flash={i:val,cls:'bad'};setTimeout(()=>{if(UI.run===r&&r.flash&&r.flash.i===val){r.flash=null;renderGame()}},450)}
     renderGame();return}
   const q=r.q;const ok=typeof q.answer==='function'?q.answer(val):q.answer===val;blip(ok);
   if(ok){r.combo++;r.maxCombo=Math.max(r.maxCombo||0,r.combo);r.score+=1+(r.combo>=5?1:0);r.q=gameQ(r);renderGame()}
   else{r.combo=0;r.flash={ok:false,val};r.lock=true;renderGame();setTimeout(()=>{if(UI.run!==r)return;r.flash=null;r.lock=false;r.q=gameQ(r);renderGame()},1100)}}
 function gameOver(){const r=UI.run,g=r.game;if(r.phase==='over')return;r.phase='over';clearInterval(r.timer);
-  if(g.id==='sprint'){const b=S.best.sprint;r.newBest=b==null||r.final<b;if(r.newBest)S.best.sprint=r.final}
+  if(g.notes){const b=S.best[g.id];r.newBest=b==null||r.final<b;if(r.newBest)S.best[g.id]=r.final}
   else{const b=S.best[g.id];r.newBest=r.score>0&&(b==null||r.score>b);if(r.newBest)S.best[g.id]=r.score;S.xp+=r.score*2}
   addTime(Date.now()-r.start);save();renderGame();if(r.newBest)confetti()}
 
